@@ -1,4 +1,4 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Collections.Generic;
 using System.Linq;
 using Core.Combinatorics;
@@ -8,28 +8,6 @@ namespace Core.Test
     [TestClass]
     public class CombinatoricsTests
     {
-        [TestMethod]
-        public void CombinationsWork()
-        {
-            var combinations = new Combinations<int>(new int[] { 1, 2, 3, 4, 5 }, 2).ToList();
-            var seen = new HashSet<int[]>();
-
-            Assert.AreEqual(10, combinations.Count);
-            foreach (var item in combinations)
-            {
-                Assert.AreEqual(2, item.Count);
-                Assert.IsTrue(seen.Add(item.ToArray()), $"{item} was already seen");
-            }
-        }
-
-
-        [TestMethod]
-        public void CombinationsWorkWithOne()
-        {
-            var combCount = new Combinations<int>(new int[] { 1, 2, 3, 4, 5 }, 1).Count;
-            Assert.AreEqual(5, combCount);
-        }
-
         [TestMethod]
         public void PermutationsWork()
         {

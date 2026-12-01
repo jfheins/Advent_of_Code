@@ -1,4 +1,5 @@
 ﻿using Core;
+using Core.Combinatorics;
 
 namespace AoC_2023.Days;
 
@@ -17,14 +18,11 @@ public sealed partial class Day_24 : BaseDay
         var testY = LongInterval.FromInclusiveEnd(200000000000000, 400000000000000);
 
         var collisions = 0;
-        for (var i = 0; i < _input.Length; i++)
+        foreach (var pair in new FastCombinations<Hail>(_input, 2))
         {
-            for (var j = i + 1; j < _input.Length; j++)
-            {
-                var point = GetXYIntersection(_input[i], _input[j]);
-                if (point.HasValue && testX.Contains(point.Value.X) && testY.Contains(point.Value.Y))
-                    collisions++;
-            }
+            var point = GetXYIntersection(pair[0], pair[1]);
+            if (point.HasValue && testX.Contains(point.Value.X) && testY.Contains(point.Value.Y))
+                collisions++;
         }
         return collisions.ToString();
     }

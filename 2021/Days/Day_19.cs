@@ -20,7 +20,7 @@ namespace AoC_2021.Days
             internal static Scanner WithOffset(Scanner next, Matrix4x4 rot, Point3 offset)
             {
                 var offsetPoints = Transform(next.Scan, rot, offset);
-                var combi = new Combinations<Point3>(offsetPoints.ToList(), 3);
+                var combi = new FastCombinations<Point3>(offsetPoints.ToList(), 3);
                 var triangles = combi.Select(c => new Triangle(c[0], c[1], c[2])).ToList();
                 return new Scanner(next.Name, offsetPoints.ToArray(), triangles);
             }
@@ -65,7 +65,7 @@ namespace AoC_2021.Days
         {
             var name = block[0];
             var scan = block[1..].Select(line => Point3.FromArray(line.ParseInts(3))).ToArray();
-            var combi = new Combinations<Point3>(scan, 3);
+            var combi = new FastCombinations<Point3>(scan, 3);
             var triangles = combi.Select(c => new Triangle(c[0], c[1], c[2])).ToList();
             return new Scanner(name, scan, triangles);
         }
@@ -121,7 +121,7 @@ namespace AoC_2021.Days
 
         public override async ValueTask<string> Solve_2()
         {
-            var c = new Combinations<Scanner>(_solvedScanners, 2);
+            var c = new FastCombinations<Scanner>(_solvedScanners, 2);
             return c.Max(pair => pair[0].Position.ManhattanDistTo(pair[1].Position)).ToString();
         }
 
