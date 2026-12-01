@@ -129,10 +129,10 @@ namespace AoC_2022.Days
             var y = grid.Bounds.Top;
             foreach (var line in rock)
             {
-                foreach (var item in line.Index())
+                foreach (var item in Enumerable.Index(line))
                 {
-                    if (item.Value != ' ')
-                        grid[item.Key, y] = item.Value;
+                    if (item.Item != ' ')
+                        grid[item.Index, y] = item.Item;
                 }
                 y++;
             }

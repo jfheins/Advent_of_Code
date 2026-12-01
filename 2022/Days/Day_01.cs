@@ -11,7 +11,7 @@ namespace AoC_2022.Days
         public Day_01()
         {
             _input = File.ReadAllLines(InputFilePath)
-                .Split("")
+                .AsEnumerable().Split("")
                 .SelectList(block => block.Select(int.Parse).Sum());
         }
 

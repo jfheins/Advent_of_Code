@@ -7,7 +7,7 @@ namespace Core.Test
     [TestClass]
     public class LinqTests
     {
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("AABBCCDD", "AA", "BB", "CC", "DD")]
         [DataRow("AAAABBC", "AAAA", "BB", "C")]
         [DataRow("ABGR", "A", "B", "G", "R")]
@@ -19,7 +19,7 @@ namespace Core.Test
             CollectionAssert.AreEqual(expectedChunks, chunks, $"string: '{data}'");
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("AABBCCDD")]
         [DataRow("AAAABBC")]
         [DataRow("ABGR")]
@@ -81,7 +81,7 @@ namespace Core.Test
         
         
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("AA_BB_CC", "AA", "BB", "CC")]
         [DataRow("__A_B__", "A", "B")]
         [DataRow("A__B__C__D", "A", "B", "C", "D")]

@@ -50,7 +50,7 @@ namespace AoC_2021.Days
 
             IEnumerable<int> RollDiceThreeTimes()
             {
-                foreach (var chunk in dice.Chunks(3))
+                foreach (var chunk in dice.Chunk(3))
                 {
                     dicerolls += 3;
                     yield return chunk.Sum();

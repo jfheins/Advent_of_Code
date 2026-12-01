@@ -44,12 +44,12 @@ public sealed partial class Day_15 : BaseDay
         }
 
         var focusPower = 0L;
-        foreach (var box in boxes.Index())
+        foreach (var box in Enumerable.Index(boxes))
         {
-            if (box.Value != null)
-                foreach (var lens in box.Value.Index())
+            if (box.Item != null)
+                foreach (var lens in Enumerable.Index(box.Item))
                 {
-                    focusPower += (box.Key + 1) * (lens.Key + 1) * lens.Value.lens;
+                    focusPower += (box.Index + 1) * (lens.Index + 1) * lens.Item.lens;
                 }
         }
 

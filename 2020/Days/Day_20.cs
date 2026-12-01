@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Core;
-using static MoreLinq.Extensions.ToDictionaryExtension;
 
 namespace AoC_2020.Days
 {

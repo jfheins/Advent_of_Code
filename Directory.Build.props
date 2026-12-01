@@ -1,0 +1,10 @@
+<Project>
+  <!-- Shared settings for every project. All years build on the same framework,
+       so only one SDK is needed. Projects only declare what is specific to them. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>

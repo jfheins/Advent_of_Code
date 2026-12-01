@@ -1,6 +1,4 @@
-﻿using static MoreLinq.Extensions.IndexExtension;
-
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -268,7 +266,7 @@ namespace Core
         {
             foreach (var item in values.Index())
             {
-                this[item.Key + Bounds.Left, y] = item.Value;
+                this[item.Index + Bounds.Left, y] = item.Item;
             }
         }
 
@@ -325,7 +323,7 @@ namespace Core
         {
             foreach (var item in values.Index())
             {
-                this[x, item.Key + Bounds.Top] = item.Value;
+                this[x, item.Index + Bounds.Top] = item.Item;
             }
         }
 

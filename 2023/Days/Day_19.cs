@@ -11,7 +11,7 @@ public sealed class Day_19 : BaseDay
 
     public Day_19()
     {
-        var (workflows, parts) = File.ReadAllLines(InputFilePath).Split("").ToTuple2();
+        var (workflows, parts) = File.ReadAllLines(InputFilePath).AsEnumerable().Split("").ToTuple2();
 
         _workflows = workflows.Select(ParseWorkflow).ToDictionary(it => it.Name);
         _parts = parts.SelectList(ParsePart);

@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 namespace SourceGenerator
 {
     [Generator]
-    public class MonkeyItemGenerator : ISourceGenerator
+    public class MonkeyItemGenerator : IIncrementalGenerator
     {
         private static readonly DiagnosticDescriptor InvalidXmlWarning = new DiagnosticDescriptor(id: "MYXMLGEN001",
                                                                                           title: "Couldn't parse XML file",
@@ -23,10 +23,14 @@ namespace SourceGenerator
                                                                                           DiagnosticSeverity.Error,
                                                                                           isEnabledByDefault: true);
 
-        public void Execute(GeneratorExecutionContext context)
+        public void Initialize(IncrementalGeneratorInitializationContext context)
         {
+            var monkeyFiles = context.AdditionalTextsProvider.Where(at => at.Path.EndsWith("Day_11.txt")).Collect();
+            context.RegisterSourceOutput(monkeyFiles, (spc, files) => Execute(spc, files.FirstOrDefault()));
+        }
 
-            var monkeyTextFile = context.AdditionalFiles.FirstOrDefault(at => at.Path.EndsWith("Day_11.txt"));
+        private void Execute(SourceProductionContext context, AdditionalText monkeyTextFile)
+        {
             if (monkeyTextFile == null)
             {
                 context.ReportDiagnostic(Diagnostic.Create(InvalidXmlWarning, Location.None, "not found"));
@@ -83,7 +87,7 @@ namespace SourceGenerator
                     monkeys.Add(ParseMonkey(new ArraySegment<string>(input, i, 6)));
             }
 
-            var code = new StringBuilder(Environment.NewLine);
+            var code = new StringBuilder("\n");
             foreach (var monkey in monkeys)
             {
                 var trueCode = JumpCode(monkey.Idx, monkey.TrueMonkey);
@@ -117,11 +121,6 @@ namespace SourceGenerator
 
             string GetNumber(int lineIdx) => Regex.Match(block[lineIdx], @"\d+").Value;
             int GetInt(int lineIdx) => int.Parse(GetNumber(lineIdx));
-        }
-
-        public void Initialize(GeneratorInitializationContext context)
-        {
-            // No initialization required for this one
         }
 
         private record MonkeyInfo(int Idx, string Op, string Test, int TrueMonkey, int FalseMonkey);

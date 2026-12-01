@@ -14,7 +14,7 @@ namespace AoC_2020.Days
 
         public Day_04()
         {
-            _input = File.ReadAllLines(InputFilePath).Split("")
+            _input = File.ReadAllLines(InputFilePath).AsEnumerable().Split("")
                 .Select(block => block.SelectMany(line => line.Split(" ")))
                 .Select(block => block.Select(item => item.Split(":")))
                 .Select(block => block.ToDictionary(kvp => kvp[0], kvp => kvp[1]))

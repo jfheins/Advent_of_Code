@@ -15,7 +15,7 @@ public sealed partial class Day_13 : BaseDay
 
     public override async ValueTask<string> Solve_1()
     {
-        var grids = _input.Split("").SelectList(block => new FiniteGrid2D<char>(block));
+        var grids = _input.AsEnumerable().Split("").SelectList(block => new FiniteGrid2D<char>(block));
         var res = 0L;
         foreach (var grid in grids)
         {
@@ -72,7 +72,7 @@ public sealed partial class Day_13 : BaseDay
 
     public override async ValueTask<string> Solve_2()
     {
-        var grids = _input.Split("").SelectList(block => new FiniteGrid2D<char>(block));
+        var grids = _input.AsEnumerable().Split("").SelectList(block => new FiniteGrid2D<char>(block));
         var res = 0L;
         foreach (var grid in grids)
         {

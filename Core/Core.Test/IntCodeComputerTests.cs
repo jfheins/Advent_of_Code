@@ -100,7 +100,7 @@ namespace Core.Test
             Assert.AreEqual(37, result);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(6, 999)]
         [DataRow(7, 999)]
         [DataRow(8, 1000)]
@@ -126,7 +126,7 @@ namespace Core.Test
             CollectionAssert.AreEqual(expected, computer.Memory);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(6, 0)]
         [DataRow(7, 0)]
         [DataRow(8, 1)]
@@ -139,7 +139,7 @@ namespace Core.Test
             Assert.AreEqual(expected, computer.Outputs.First());
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(6, 1)]
         [DataRow(7, 1)]
         [DataRow(8, 0)]
@@ -152,7 +152,7 @@ namespace Core.Test
             Assert.AreEqual(expected, computer.Outputs.First());
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(6, 0)]
         [DataRow(7, 0)]
         [DataRow(8, 1)]
@@ -165,7 +165,7 @@ namespace Core.Test
             Assert.AreEqual(expected, computer.Outputs.First());
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(6, 1)]
         [DataRow(7, 1)]
         [DataRow(8, 0)]

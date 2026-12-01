@@ -424,41 +424,6 @@ public static class LinqHelpers
         yield return strMem[startIdx..];
     }
 
-    // https://stackoverflow.com/questions/419019/split-list-into-sublists-with-linq/20953521#20953521
-    [Obsolete("Use .net 7 Chunk")]
-    public static IEnumerable<IEnumerable<T>> Chunks<T>(this IEnumerable<T> enumerable,
-        int chunkSize)
-    {
-        Contract.Assert(enumerable != null, nameof(enumerable));
-        if (chunkSize < 1)
-        {
-            throw new ArgumentException("chunkSize must be positive");
-        }
-
-        using var e = enumerable.GetEnumerator();
-        while (e.MoveNext())
-        {
-            var remaining = chunkSize; // elements remaining in the current chunk
-                                       // ReSharper disable once AccessToDisposedClosure
-            var innerMoveNext = new Func<bool>(() => --remaining > 0 && e.MoveNext());
-
-            yield return e.GetChunk(innerMoveNext);
-            while (innerMoveNext())
-            {
-                /* discard elements skipped by inner iterator */
-            }
-        }
-    }
-
-    private static IEnumerable<T> GetChunk<T>(this IEnumerator<T> e,
-        Func<bool> innerMoveNext)
-    {
-        do
-        {
-            yield return e.Current;
-        } while (innerMoveNext());
-    }
-
     public static IEnumerable<IList<Point>> PointsInBoundingRect(this IEnumerable<Point> points)
     {
         var list = new NonEmptyList<Point>(points);

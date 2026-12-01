@@ -78,14 +78,14 @@ namespace Core.Test
         public void ThrowsIfNotComparable()
         {
             var dict = new PriorityDictionary<Point, TestContainer>();
-            _ = Assert.ThrowsException<ArgumentException>(() =>
+            _ = Assert.ThrowsExactly<ArgumentException>(() =>
               {
                   dict.Add(new Point(), new TestContainer());
                   dict.Add(new Point(), new TestContainer());
               });
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(true)]
         [DataRow(false)]
         public void CanUseCustomComparer(bool useComparer)

@@ -13,7 +13,7 @@ namespace AoC_2021.Days
 
         public Day_13()
         {
-            var input = File.ReadAllLines(InputFilePath).Split("").ToList();
+            var input = File.ReadAllLines(InputFilePath).AsEnumerable().Split("").ToList();
 
             _numbers = input[0].Select(line => line.ParseInts(2)).Select(t => new Point(t[0], t[1])).ToList();
             _instr = input[1].Select(l => l[11..].Split("=").ToTuple2<string, int>()).ToList();

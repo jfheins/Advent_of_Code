@@ -23,7 +23,7 @@ namespace Core.Test
         [TestMethod]
         public void ChecksStart()
         {
-            _ = Assert.ThrowsException<ArgumentOutOfRangeException>(() => new BinarySearchLong(x => x < 27).FindFirst());
+            _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new BinarySearchLong(x => x < 27).FindFirst());
         }
 
         [TestMethod]

@@ -26,8 +26,8 @@ namespace Core.Test
             list.RemoveAt(1);
             Assert.AreEqual(0, list.IndexOf(3));
 
-            _ = Assert.ThrowsException<NotSupportedException>(() => list.Clear());
-            _ = Assert.ThrowsException<NotSupportedException>(() => list.RemoveAt(0));
+            _ = Assert.ThrowsExactly<NotSupportedException>(() => list.Clear());
+            _ = Assert.ThrowsExactly<NotSupportedException>(() => list.RemoveAt(0));
         }
     }
 }

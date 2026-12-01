@@ -1,16 +1,14 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <ImplicitUsings>disable</ImplicitUsings>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net7.0</TargetFramework>
-    <LangVersion>default</LangVersion>
     <RootNamespace>AoC_2020</RootNamespace>
-    <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AoCHelper" Version="0.14.0" />
-    <PackageReference Include="morelinq" Version="3.3.2" />
+    <PackageReference Include="AoCHelper" VersionOverride="0.14.0" />
+    <PackageReference Include="morelinq" />
   </ItemGroup>
 
   <ItemGroup>

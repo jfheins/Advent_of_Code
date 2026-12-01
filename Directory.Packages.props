@@ -1,0 +1,49 @@
+<Project>
+  <!-- Central package management: one version per package for the whole repo.
+       A year that needs an older major (e.g. AoCHelper) sets VersionOverride in its csproj. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <!-- Puzzle runner -->
+  <ItemGroup>
+    <PackageVersion Include="AoCHelper" Version="5.0.0" />
+  </ItemGroup>
+
+  <!-- LINQ & collections -->
+  <ItemGroup>
+    <PackageVersion Include="C5" Version="3.0.0" />
+    <PackageVersion Include="LanguageExt.Core" Version="4.4.9" />
+    <PackageVersion Include="morelinq" Version="4.4.0" />
+    <PackageVersion Include="NoAlloq" Version="0.2.0" />
+  </ItemGroup>
+
+  <!-- Solvers & math -->
+  <ItemGroup>
+    <PackageVersion Include="Google.OrTools" Version="9.15.6755" />
+    <PackageVersion Include="MatrixDotNet" Version="0.0.7.3" />
+    <PackageVersion Include="Microsoft.Z3" Version="4.12.2" />
+  </ItemGroup>
+
+  <!-- I/O: input download, JSON -->
+  <ItemGroup>
+    <PackageVersion Include="Flurl.Http" Version="4.0.2" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <!-- Tooling -->
+  <ItemGroup>
+    <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0" />
+    <!-- Source generator: keep Roslyn at or below the compiler shipped with the SDK/IDE. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" />
+  </ItemGroup>
+
+  <!-- Tests -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageVersion Include="MSTest.TestFramework" Version="4.5.3" />
+  </ItemGroup>
+</Project>

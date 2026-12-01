@@ -56,7 +56,7 @@ namespace AoC_2021.Days
 
         public Day_19()
         {
-            var input = File.ReadAllLines(InputFilePath).Split("").Select(x => x.ToArray()).ToList();
+            var input = File.ReadAllLines(InputFilePath).AsEnumerable().Split("").Select(x => x.ToArray()).ToList();
             _scanners = input.Select(ParseBlock).ToList();
             _solvedScanners = new List<Scanner> { _scanners[0] };
         }

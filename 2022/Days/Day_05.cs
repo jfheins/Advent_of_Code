@@ -11,7 +11,7 @@ namespace AoC_2022.Days
 
         public Day_05()
         {
-            var input = File.ReadAllLines(InputFilePath).Split("").ToList();
+            var input = File.ReadAllLines(InputFilePath).AsEnumerable().Split("").ToList();
             _state = input[0].Reverse().Transpose()
                 .Where(col => char.IsDigit(col.First()))
                 .SelectList(col => new Stack<char>(col.Where(char.IsLetterOrDigit).Reverse()));

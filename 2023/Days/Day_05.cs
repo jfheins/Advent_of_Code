@@ -13,7 +13,7 @@ public sealed class Day_05 : BaseDay
     {
         var input = File.ReadAllLines(InputFilePath);
         _seeds = input[0].ParseLongs();
-        _mappings = input.Split("").Skip(1).SelectList(ParseMapping);
+        _mappings = input.AsEnumerable().Split("").Skip(1).SelectList(ParseMapping);
     }
 
     public override async ValueTask<string> Solve_1()
