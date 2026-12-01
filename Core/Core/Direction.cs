@@ -73,6 +73,7 @@ namespace Core
             Direction8.DownLeft => Direction8.UpRight,
             Direction8.Down => Direction8.Up,
             Direction8.DownRight => Direction8.UpLeft,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(dir), dir, null),
         };
 
         public static Direction8 TurnClockwise(this Direction8 dir) => dir switch
@@ -85,6 +86,7 @@ namespace Core
             Direction8.DownLeft => Direction8.UpLeft,
             Direction8.Down => Direction8.Left,
             Direction8.DownRight => Direction8.DownLeft,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(dir), dir, null),
         };
         public static Direction8 TurnCounterClockwise(this Direction8 dir) => TurnClockwise(dir.Opposite());
 

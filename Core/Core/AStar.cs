@@ -74,7 +74,7 @@ namespace Core
             // Helper methods
             void QueueNewNode(AStarNode node)
             {
-                IPriorityQueueHandle<AStarNode>? handle = null;
+                IPriorityQueueHandle<AStarNode> handle = null!; // C5 allocates a new handle when passed null
                 _ = nodeQueue.Add(ref handle, node);
                 openSet[node.Item] = handle;
             }

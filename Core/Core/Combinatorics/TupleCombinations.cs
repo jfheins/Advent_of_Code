@@ -231,6 +231,7 @@ namespace Core.Combinatorics
                 return false;
             }
 
+            [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(indices), nameof(current))]
             public void Reset()
             {
                 indices = Enumerable.Range(0, combiLength).ToArray();

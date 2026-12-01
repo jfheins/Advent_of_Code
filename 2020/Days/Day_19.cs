@@ -14,7 +14,7 @@ namespace AoC_2020.Days
         private readonly Dictionary<int, string> cache = new();
         private readonly string[] rules;
         private readonly string[] messages;
-        private Dictionary<int, string> ruleDict;
+        private Dictionary<int, string> ruleDict = new();
 
         public Day_19()
         {

@@ -40,6 +40,7 @@ public sealed class Day_18 : BaseDay
             'U' => Direction.Up,
             'R' => Direction.Right,
             'D' => Direction.Down,
+            _ => throw new ArgumentOutOfRangeException(nameof(l), l, null),
         };
         return (d, int.Parse(split[1]));
     }
@@ -53,6 +54,7 @@ public sealed class Day_18 : BaseDay
             '3' => Direction.Up,
             '0' => Direction.Right,
             '1' => Direction.Down,
+            _ => throw new ArgumentOutOfRangeException(nameof(l), l, null),
         };
         var hex = split[2..^2];
         return (d, Convert.ToInt32(hex, 16));

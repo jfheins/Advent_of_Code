@@ -19,7 +19,7 @@ namespace Core.Test
         {
             var grid = new Grid2<int>(p => p.X + p.Y);
 
-            Assert.AreEqual(grid[1, 1], 2);
+            Assert.AreEqual(2, grid[1, 1]);
         }
     }
 }

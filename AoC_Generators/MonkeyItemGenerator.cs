@@ -29,7 +29,7 @@ namespace SourceGenerator
             context.RegisterSourceOutput(monkeyFiles, (spc, files) => Execute(spc, files.FirstOrDefault()));
         }
 
-        private void Execute(SourceProductionContext context, AdditionalText monkeyTextFile)
+        private void Execute(SourceProductionContext context, AdditionalText? monkeyTextFile)
         {
             if (monkeyTextFile == null)
             {

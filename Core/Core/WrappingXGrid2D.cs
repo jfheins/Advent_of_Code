@@ -8,7 +8,7 @@ namespace Core
     public class WrappingXGrid2D<TNode> :FiniteGrid2D<TNode>
         where TNode : notnull
     {
-        public int Width { get; private set; } = int.MaxValue;
+        public new int Width { get; private set; } = int.MaxValue;
 
         public WrappingXGrid2D(int width, int height, TNode value) : base(width, height, value)
         {

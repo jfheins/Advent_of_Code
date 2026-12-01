@@ -96,7 +96,8 @@ namespace AoC_2022.Days
 
         private class SamePatternComparer : IEqualityComparer<State>
         {
-            public bool Equals(State? x, State? y) => x.RockIdx == y.RockIdx
+            public bool Equals(State? x, State? y) => ReferenceEquals(x, y) || x is not null && y is not null
+                    && x.RockIdx == y.RockIdx
                     && x.ShiftIdx == y.ShiftIdx
                     && Enumerable.SequenceEqual(x.Tower, y.Tower);
 

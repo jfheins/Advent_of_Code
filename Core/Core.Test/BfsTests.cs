@@ -36,6 +36,7 @@ namespace Core.Test
             var bfs = new BreadthFirstSearch<int>(EqualityComparer<int>.Default, x => new[] { x * 2, x * 3 });
             var result = bfs.FindFirst(1, x => x == 192);
 
+            Assert.IsNotNull(result);
             Assert.AreEqual(1, result.Steps.First());
             Assert.AreEqual(192, result.Steps.Last());
             Assert.AreEqual(7, result.Length);

@@ -67,7 +67,7 @@ namespace AoC_2022.Days
         public T GetValue<T>(int idx, LinkedList<T> list)
         {
             var rem = idx.Modulo(list.Count);
-            var node = list.First;
+            var node = list.First!;
             while (rem-- > 0)
                 node = node.Next ?? list.First!;
             return node.Value;

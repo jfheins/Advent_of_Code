@@ -5,7 +5,6 @@ namespace AoC_2023.Days;
 public sealed partial class Day_22 : BaseDay
 {
     private readonly string[] _input;
-    private readonly FiniteGrid2D<char> _grid;
 
     public Day_22()
     {

@@ -55,6 +55,7 @@ namespace Core.Test
             var search = new DijkstraSearch<int>(EqualityComparer<int>.Default, InfiniteExpander);
             var result = search.FindFirst(1, x => x == 192);
 
+            Assert.IsNotNull(result);
             Assert.AreEqual(1, result.Steps.First());
             Assert.AreEqual(192, result.Steps.Last());
             Assert.AreEqual(6, result.Length);

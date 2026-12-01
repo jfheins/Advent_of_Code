@@ -6,7 +6,7 @@ namespace AoC_2024.Days;
 public sealed class Day_06 : BaseDay
 {
     private readonly string[] _input;
-    private HashSet<Point> _visited;
+    private HashSet<Point> _visited = [];
 
     public Day_06()
     {

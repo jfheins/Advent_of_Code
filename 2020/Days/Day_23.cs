@@ -18,7 +18,7 @@ namespace AoC_2020.Days
         public override string Solve_1()
         {
             var numbers = input.ToList();
-            var minmax = numbers.MinMax().Value;
+            var minmax = numbers.MinMax()!.Value;
 
             for (int i = 0; i < 100; i++)
             {

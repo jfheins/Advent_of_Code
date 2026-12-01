@@ -11,7 +11,7 @@ namespace AoC_2020.Days
     public class Day_20 : BaseDay
     {
         private Dictionary<int, FiniteGrid2D<char>> tiles = new();
-        private Dictionary<int, List<char[]>> edges;
+        private Dictionary<int, List<char[]>> edges = new();
         private int cornerid;
 
         public Day_20()

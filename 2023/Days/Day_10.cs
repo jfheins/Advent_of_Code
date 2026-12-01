@@ -10,7 +10,7 @@ public sealed partial class Day_10 : BaseDay
     private readonly FiniteGrid2D<char> _grid;
     private Point _farPoint;
     private Point _usedNeighbor;
-    private Point[] _loop;
+    private Point[] _loop = [];
 
     public Day_10()
     {

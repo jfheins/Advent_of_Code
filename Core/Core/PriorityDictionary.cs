@@ -80,7 +80,7 @@ namespace Core
         public bool IsReadOnly => ((IDictionary<TKey, TValue>)_dict).IsReadOnly;
         public void Add(TKey key, TValue value)
         {
-            C5.IPriorityQueueHandle<KeyValuePair<TKey, TValue>>? handle = null;
+            C5.IPriorityQueueHandle<KeyValuePair<TKey, TValue>> handle = null!; // C5 allocates a new handle when passed null
             _ = _heap.Add(ref handle, KeyValuePair.Create(key, value));
             _handles.Add(key, handle);
             _dict.Add(key, value);

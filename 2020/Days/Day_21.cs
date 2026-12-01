@@ -8,7 +8,6 @@ namespace AoC_2020.Days
     public class Day_21 : BaseDay
     {
         private readonly string[] input;
-        private readonly int[] numbers;
         //private FiniteGrid2D<char> grid;
 
         public Day_21()

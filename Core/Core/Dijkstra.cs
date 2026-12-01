@@ -63,14 +63,14 @@ namespace Core
                 foreach (var (node, cost) in initialNodes.Where(t => t.cost > 0))
                 {
                     var dijkstraNode = new DijkstraNode(node, origin, cost);
-                    IPriorityQueueHandle<DijkstraNode>? handle = null;
+                    IPriorityQueueHandle<DijkstraNode> handle = null!; // C5 allocates a new handle when passed null
                     _ = nodeQueue.Add(ref handle, dijkstraNode);
                     dijkstraNode.Handle = handle;
                 }
             }
             else
             {
-                IPriorityQueueHandle<DijkstraNode>? handle = null;
+                IPriorityQueueHandle<DijkstraNode> handle = null!; // C5 allocates a new handle when passed null
                 _ = nodeQueue.Add(ref handle, origin);
                 origin.Handle = handle;
             }
@@ -112,7 +112,7 @@ namespace Core
 
                 foreach (var newNode in expanded)
                 {
-                    IPriorityQueueHandle<DijkstraNode>? handle = null;
+                    IPriorityQueueHandle<DijkstraNode> handle = null!; // C5 allocates a new handle when passed null
                     _ = nodeQueue.Add(ref handle, newNode);
                     newNode.Handle = handle;
                 }

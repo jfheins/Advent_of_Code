@@ -20,7 +20,7 @@ namespace Core.Test
         {
             var dict = new PriorityDictionary<int, string>();
             dict.Add(1, "Test");
-            Assert.AreEqual(dict[1], "Test");
+            Assert.AreEqual("Test", dict[1]);
         }
 
 

@@ -19,13 +19,13 @@ namespace AoC_2022.Days
         }
 
         private static Move ParseAbcMove(char c)
-            => c switch { 'A' => Move.Rock, 'B' => Move.Paper, 'C' => Move.Scissors };
+            => c switch { 'A' => Move.Rock, 'B' => Move.Paper, 'C' => Move.Scissors, _ => throw new ArgumentOutOfRangeException(nameof(c), c, null) };
 
         private static Move ParseXyzMove(char c)
-            => c switch { 'X' => Move.Rock, 'Y' => Move.Paper, 'Z' => Move.Scissors };
+            => c switch { 'X' => Move.Rock, 'Y' => Move.Paper, 'Z' => Move.Scissors, _ => throw new ArgumentOutOfRangeException(nameof(c), c, null) };
 
         private static Outcome ParseOutcome(char c) =>
-            c switch { 'X' => Outcome.WeLoose, 'Y' => Outcome.Draw, 'Z' => Outcome.WeWin };
+            c switch { 'X' => Outcome.WeLoose, 'Y' => Outcome.Draw, 'Z' => Outcome.WeWin, _ => throw new ArgumentOutOfRangeException(nameof(c), c, null) };
 
         public override async ValueTask<string> Solve_2()
         {

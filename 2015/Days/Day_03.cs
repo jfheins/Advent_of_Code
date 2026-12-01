@@ -16,6 +16,7 @@ namespace AoC_2015.Days
                 '^' => Direction.Up,
                 '<' => Direction.Left,
                 'v' => Direction.Down,
+                _ => throw new ArgumentOutOfRangeException(nameof(c), c, null),
             }).ToArray();
         }
 

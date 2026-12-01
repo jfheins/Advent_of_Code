@@ -8,7 +8,7 @@ namespace AoC_2021.Days
         public record State
         {
             // 01.2.3.4.56
-            public ImmutableList<char> WaitingSpaces { get; init; }
+            public required ImmutableList<char> WaitingSpaces { get; init; }
 
             public ImmutableStack<char>[] Rooms { get; set; } = new ImmutableStack<char>[4];
 

@@ -23,7 +23,7 @@ public class LoopDetector(int windowSize = 100)
         Array.Copy(PastValues, 0, PastValues, 1, PastValues.Length - 1);
         PastValues[0] = value;
         LastIteration = iteration;
-        if (iteration > windowSize)
+        if (iteration > WindowSize)
             DetectLoop();
     }
 
