@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "AoC_2026": {
+      "commandName": "Project",
+      "workingDirectory": "$(ProjectDir)"
+    }
+  }
+}

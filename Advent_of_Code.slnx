@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="global.json" />
+  </Folder>
+  <Project Path="2015/AoC_2015.csproj" />
+  <Project Path="2016/AoC_2016.csproj" />
+  <Project Path="2020/AoC_2020.csproj" />
+  <Project Path="2021/AoC_2021.csproj" />
+  <Project Path="2022/AoC_2022.csproj" />
+  <Project Path="2023/AoC_2023.csproj" />
+  <Project Path="2024/AoC_2024.csproj" />
+  <Project Path="2025/AoC_2025.csproj" />
+  <Project Path="2026/AoC_2026.csproj" />
+  <Project Path="AoC_Generators/AoC_Generators.csproj" />
+  <Project Path="Core/Core.Test/Core.Test.csproj" />
+  <Project Path="Core/Core/Core.csproj" />
+</Solution>
