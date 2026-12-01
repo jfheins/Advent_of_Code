@@ -17,11 +17,11 @@ namespace AoC_2022.Days
         public override async ValueTask<string> Solve_1()
         {
             rockSides = _input.Count * 6;
-            foreach (var pair in new FastCombinations<int[]>(_input, 2))
+            foreach (var (a, b) in new TupleCombinations2<int[]>(_input))
             {
-                var dx = pair[0][0] - pair[1][0];
-                var dy = pair[0][1] - pair[1][1];
-                var dz = pair[0][2] - pair[1][2];
+                var dx = a[0] - b[0];
+                var dy = a[1] - b[1];
+                var dz = a[2] - b[2];
                 if (dx * dx + dy * dy + dz * dz == 1)
                 {
                     rockSides -= 2;
@@ -69,12 +69,12 @@ namespace AoC_2022.Days
                             inner.Add(new Point3(x, y, z));
                     }
             var innerFaces = inner.Count * 6;
-            if (inner.Count >= 3)
-                foreach (var pair in new FastCombinations<Point3>(inner, 2))
+            if (inner.Count >= 2)
+                foreach (var (a, b) in new TupleCombinations2<Point3>(inner))
                 {
-                    var dx = pair[0].X - pair[1].X;
-                    var dy = pair[0].Y - pair[1].Y;
-                    var dz = pair[0].Z - pair[1].Z;
+                    var dx = a.X - b.X;
+                    var dy = a.Y - b.Y;
+                    var dz = a.Z - b.Z;
                     if (dx * dx + dy * dy + dz * dz == 1)
                     {
                         innerFaces -= 2;

@@ -22,7 +22,7 @@ namespace AoC_2020.Days
             var window = new HashSet<long>(input.Take(25));
             for (int i = 25; i < input.Length; i++)
             {
-                var isSum = new FastCombinations<long>(window.ToList(), 2).Where(x => x.Sum() == input[i]).Any();
+                var isSum = new TupleCombinations2<long>(window.ToList()).Where(x => x.Sum() == input[i]).Any();
                 if (!isSum)
                 {
                     xmasNumber = input[i];

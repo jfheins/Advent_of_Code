@@ -145,7 +145,15 @@ public static class LinqHelpers
     {
         return source.Aggregate(1L, (a, b) => a * b);
     }
-    
+
+    // Tuple counterparts of Sum/Product, e.g. for TupleCombinations2/3. Product widens to long like the overloads above.
+    public static T Sum<T>(this (T, T) t) where T : INumber<T> => t.Item1 + t.Item2;
+    public static T Sum<T>(this (T, T, T) t) where T : INumber<T> => t.Item1 + t.Item2 + t.Item3;
+    public static long Product(this (int, int) t) => (long)t.Item1 * t.Item2;
+    public static long Product(this (int, int, int) t) => (long)t.Item1 * t.Item2 * t.Item3;
+    public static long Product(this (long, long) t) => t.Item1 * t.Item2;
+    public static long Product(this (long, long, long) t) => t.Item1 * t.Item2 * t.Item3;
+
     public static long LowestCommonMulti(this IEnumerable<long> source)
     {
         return source.Aggregate(LowestCommonMulti);

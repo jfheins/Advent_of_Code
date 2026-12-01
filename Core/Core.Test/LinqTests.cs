@@ -8,6 +8,18 @@ namespace Core.Test
     public class LinqTests
     {
         [TestMethod]
+        public void SumsAndMultipliesTuples()
+        {
+            Assert.AreEqual(5, (2, 3).Sum());
+            Assert.AreEqual(9L, (2L, 3L, 4L).Sum());
+            Assert.AreEqual(2.5, (1.0, 1.5).Sum());
+            Assert.AreEqual(6L, (2, 3).Product());
+            Assert.AreEqual(24L, (2L, 3L, 4L).Product());
+            // int triples widen to long instead of overflowing
+            Assert.AreEqual(8_000_000_000L, (2000, 2000, 2000).Product());
+        }
+
+        [TestMethod]
         [DataRow("AABBCCDD", "AA", "BB", "CC", "DD")]
         [DataRow("AAAABBC", "AAAA", "BB", "C")]
         [DataRow("ABGR", "A", "B", "G", "R")]

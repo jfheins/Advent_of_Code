@@ -18,9 +18,9 @@ public sealed partial class Day_24 : BaseDay
         var testY = LongInterval.FromInclusiveEnd(200000000000000, 400000000000000);
 
         var collisions = 0;
-        foreach (var pair in new FastCombinations<Hail>(_input, 2))
+        foreach (var (a, b) in new TupleCombinations2<Hail>(_input))
         {
-            var point = GetXYIntersection(pair[0], pair[1]);
+            var point = GetXYIntersection(a, b);
             if (point.HasValue && testX.Contains(point.Value.X) && testY.Contains(point.Value.Y))
                 collisions++;
         }
