@@ -1,8 +1,6 @@
 ﻿using Core;
 using Core.Combinatorics;
 
-using Microsoft.Z3;
-
 using System.Numerics;
 
 namespace AoC_2023.Days;
@@ -36,60 +34,56 @@ public sealed partial class Day_24 : BaseDay
 
     public override async ValueTask<string> Solve_2()
     {
-        var (h0, h1, h2) = _input.ToTuple3();
+        // Rock starts at R with velocity V. For every hailstone i: (p_i - R) x (v_i - V) = 0.
+        // Subtracting that for hailstones i and j cancels the nonlinear R x V term:
+        //   (p_i - p_j) x V - (v_i - v_j) x R = p_i x v_i - p_j x v_j
+        // Each pair gives 3 linear equations in (Rx, Ry, Rz, Vx, Vy, Vz).
+        // Two pairs usually suffice; add more if the first hailstones are degenerate.
+        for (var pairs = 2; pairs < _input.Length; pairs++)
+        {
+            var a = new long[3 * pairs, 6];
+            var b = new long[3 * pairs];
+            for (var k = 0; k < pairs; k++)
+                AddPairEquations(a, b, 3 * k, _input[0], _input[k + 1]);
 
-        using var ctx = new Context();
+            var solution = LinearSystem.Solve(a, b);
+            if (solution.Status == LinearSolutionStatus.Underdetermined)
+                continue;
 
-        var t0 = ctx.MkConst("t0", ctx.RealSort);
-        var t1 =  ctx.MkConst("t1", ctx.RealSort);
-        var t2 =  ctx.MkConst("t2", ctx.RealSort);
-        var sx =  ctx.MkConst("x", ctx.RealSort);
-        var sy =  ctx.MkConst("y", ctx.RealSort);
-        var sz =  ctx.MkConst("z", ctx.RealSort);
-        var svx = ctx.MkConst("vx", ctx.RealSort);
-        var svy = ctx.MkConst("vy", ctx.RealSort);
-        var svz = ctx.MkConst("vz", ctx.RealSort);
-
-        var solver = ctx.MkSolver();
-        solver.Assert(
-            MkEq(sx, t0, svx, h0.Pos.X, h0.V.X),
-            MkEq(sy, t0, svy, h0.Pos.Y, h0.V.Y),
-            MkEq(sz, t0, svz, h0.Pos.Z, h0.V.Z),
-            MkEq(sx, t1, svx, h1.Pos.X, h1.V.X),
-            MkEq(sy, t1, svy, h1.Pos.Y, h1.V.Y),
-            MkEq(sz, t1, svz, h1.Pos.Z, h1.V.Z),
-            MkEq(sx, t2, svx, h2.Pos.X, h2.V.X),
-            MkEq(sy, t2, svy, h2.Pos.Y, h2.V.Y),
-            MkEq(sz, t2, svz, h2.Pos.Z, h2.V.Z)
-            );
-
-        Console.WriteLine(solver.Check(
-            ctx.MkGt((ArithExpr)t0, ctx.MkInt(0)),
-            ctx.MkGt((ArithExpr)t1, ctx.MkInt(0)),
-            ctx.MkGt((ArithExpr)t2, ctx.MkInt(0)),
-            ctx.MkNot(ctx.MkEq((ArithExpr)t0, (ArithExpr)t1)),
-            ctx.MkNot(ctx.MkEq((ArithExpr)t0, (ArithExpr)t2)),
-            ctx.MkNot(ctx.MkEq((ArithExpr)t1, (ArithExpr)t2))
-            ));
-        Model m = solver.Model;
-
-        foreach (var d in m.Decls.OrderBy(it => it.Name.ToString()))
-            Console.WriteLine(d.Name + " = " + m.ConstInterp(d));
-
-        return (Value(sx) + Value(sy) + Value(sz)).ToString();
-
-        BoolExpr MkEq(Expr s, Expr t, Expr v, long right, long hailV)
-            => ctx.MkEq(
-                 ctx.MkAdd(
-                    (ArithExpr)s, 
-                    ctx.MkMul((ArithExpr)t, (ArithExpr)v)
-                    ),
-                 ctx.MkAdd(
-                    ctx.MkInt(right),
-                    ctx.MkMul((ArithExpr)t, ctx.MkInt(hailV))
-                    ));
-        BigInteger Value(Expr e) => BigInteger.Parse(m.ConstInterp(e).ToString());
+            var r = solution.Values;
+            return (r[0] + r[1] + r[2]).ToString();
+        }
+        throw new InvalidOperationException("No unique rock trajectory found.");
     }
+
+    private static void AddPairEquations(long[,] a, long[] b, int row, Hail hi, Hail hj)
+    {
+        var dp = hi.Pos - hj.Pos;
+        var dv = hi.V - hj.V;
+        var rhs = checked(Cross(hi.Pos, hi.V) - Cross(hj.Pos, hj.V));
+
+        // Coefficients of R: -[dv]x (cross-product matrix), coefficients of V: [dp]x
+        SetRow(a, row, [0, dv.Z, -dv.Y], [0, -dp.Z, dp.Y]);
+        SetRow(a, row + 1, [-dv.Z, 0, dv.X], [dp.Z, 0, -dp.X]);
+        SetRow(a, row + 2, [dv.Y, -dv.X, 0], [-dp.Y, dp.X, 0]);
+        b[row] = rhs.X;
+        b[row + 1] = rhs.Y;
+        b[row + 2] = rhs.Z;
+
+        static void SetRow(long[,] a, int row, ReadOnlySpan<long> forR, ReadOnlySpan<long> forV)
+        {
+            for (var j = 0; j < 3; j++)
+            {
+                a[row, j] = forR[j];
+                a[row, j + 3] = forV[j];
+            }
+        }
+    }
+
+    private static LongPoint3 Cross(LongPoint3 u, LongPoint3 v) => checked(new(
+        u.Y * v.Z - u.Z * v.Y,
+        u.Z * v.X - u.X * v.Z,
+        u.X * v.Y - u.Y * v.X));
 
     private (double X, double Y)? GetXYIntersection(Hail a, Hail b)
     {

@@ -2,7 +2,6 @@
 
 using Core;
 
-using Microsoft.Z3;
 
 using System.Data;
 using System.Runtime.Intrinsics;

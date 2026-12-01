@@ -7,7 +7,6 @@
   <ItemGroup>
     <PackageReference Include="AoCHelper" VersionOverride="3.1.0" />
     <PackageReference Include="MatrixDotNet" />
-    <PackageReference Include="Microsoft.Z3" />
     <PackageReference Include="morelinq" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="NoAlloq" />
