@@ -6,7 +6,7 @@ namespace AoC_2015
     {
         static void Main()
         {
-            Solver.SolveLast();
+            Solver.SolveAll();
             _ = Console.ReadLine();
         }
     }

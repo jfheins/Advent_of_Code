@@ -6,7 +6,7 @@ namespace AoC_2016
     {
         static async Task Main()
         {
-            await Solver.SolveLast(c => 
+            await Solver.SolveAll(c => 
             {
                 c.ShowConstructorElapsedTime = true;
                 c.ShowTotalElapsedTimePerDay = true;
