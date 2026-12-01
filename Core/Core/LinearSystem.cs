@@ -44,8 +44,20 @@ public sealed record LinearSolution(
 /// </summary>
 public static class LinearSystem
 {
+    /// <summary>
+    /// Solves A·x = b exactly. Rows of <paramref name="a"/> are equations, columns are unknowns.
+    /// Any shape is allowed: square, overdetermined (redundant equations must be consistent) or underdetermined.
+    /// The inputs are not modified.
+    /// </summary>
+    /// <returns>
+    /// <see cref="LinearSolutionStatus.Unique"/> with integer <see cref="LinearSolution.Values"/>;
+    /// <see cref="LinearSolutionStatus.UniqueNonInteger"/> when the unique solution is fractional (never rounded);
+    /// otherwise <see cref="LinearSolutionStatus.Inconsistent"/> or <see cref="LinearSolutionStatus.Underdetermined"/>.
+    /// </returns>
+    /// <exception cref="ArgumentException">There are no unknowns, or <paramref name="b"/> does not have one value per row.</exception>
     public static LinearSolution Solve(long[,] a, long[] b) => Dispatch(a, b);
 
+    /// <inheritdoc cref="Solve(long[,], long[])"/>
     public static LinearSolution Solve(BigInteger[,] a, BigInteger[] b) => Dispatch(a, b);
 
     private static LinearSolution Dispatch<TIn>(TIn[,] a, TIn[] b) where TIn : IBinaryInteger<TIn>
