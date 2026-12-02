@@ -4,7 +4,6 @@ This is the Advent of Code repo. The shared library is in `Core/Core`, its tests
 
 These give wrong results or hang. Write a failing test for each, then fix it.
 
-- `NonEmptyList.IndexOf` returns 0 for a missing item, so `Remove(missing)` deletes the first item. It must return -1.
 - `LinqHelpers.Modulo` (int and long) adds in a loop, so `(-10_000_000_000_000L).Modulo(3)` hangs. Use constant time arithmetic.
 - `LinqHelpers.LowestCommonMulti` multiplies before dividing and overflows, e.g. for 6e9 and 9e9 (correct: 18e9). Divide first.
 - `LinqHelpers.GreatestCommonDivisor(4, -6)` returns -2. It should be 2.

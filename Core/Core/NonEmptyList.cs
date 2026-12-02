@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
+using System.Runtime.InteropServices;
 
 namespace Core;
 
@@ -10,161 +10,75 @@ public static class NonEmptyList
     public static NonEmptyList<T> Create<T>(IEnumerable<T> items) => new(items);
 }
 
-public class NonEmptyList<T> : IList<T>
+/// <summary>A list that always contains at least one item.</summary>
+public sealed class NonEmptyList<T> : IList<T>
 {
-    public T Head { get; private set; }
-    public List<T> Tail { get; } = new List<T>();
-
-    private EqualityComparer<T> _comp = EqualityComparer<T>.Default;
+    // Must never be exposed: only the constructors and RemoveAt guard against it being empty.
+    private readonly List<T> _items;
 
     public NonEmptyList(T head)
     {
-        Head = head;
+        _items = [head];
     }
+
+    /// <exception cref="ArgumentException"><paramref name="source"/> is empty.</exception>
     public NonEmptyList(IEnumerable<T> source)
     {
-        var (first, rest) = source.FirstAndRest();
-        Head = first;
-        Tail = rest.ToList();
+        _items = new List<T>(source);
+        if (_items.Count == 0)
+            throw new ArgumentException("Source must contain at least one item.", nameof(source));
     }
+
+    public T Head => _items[0];
+
+    /// <summary>All items but the first. Do not modify the list while using the span.</summary>
+    public ReadOnlySpan<T> Tail => CollectionsMarshal.AsSpan(_items)[1..];
 
     public T this[int index]
     {
-        get
-        {
-            return index == 0 ? Head : Tail[index - 1];
-        }
-        set
-        {
-            _ = index == 0 ? Head = value : Tail[index - 1] = value;
-        }
+        get => _items[index];
+        set => _items[index] = value;
     }
 
-    public int Count => Tail.Count + 1;
+    public int Count => _items.Count;
     public bool IsReadOnly => false;
 
-    public void Add(T item)
-    {
-        Tail.Add(item);
-    }
+    public void Add(T item) => _items.Add(item);
 
-    public void Clear()
-    {
-        throw new NotSupportedException();
-    }
+    public void Insert(int index, T item) => _items.Insert(index, item);
 
-    public bool Contains(T item)
-    {
-        return _comp.Equals(Head, item) || Tail.Contains(item);
-    }
+    public bool Contains(T item) => _items.Contains(item);
 
-    public void CopyTo(T[] array, int arrayIndex)
-    {
-        array[arrayIndex] = Head;
-        Tail.CopyTo(array, arrayIndex + 1);
-    }
+    public int IndexOf(T item) => _items.IndexOf(item);
 
-    public IEnumerator<T> GetEnumerator() => new Enumerator(this);
+    public void CopyTo(T[] array, int arrayIndex) => _items.CopyTo(array, arrayIndex);
 
-    public int IndexOf(T item)
-    {
-        return _comp.Equals(Head, item) ? 0 : Tail.IndexOf(item) + 1;
-    }
-
-    public void Insert(int index, T item)
-    {
-        if (index == 0)
-        {
-            Tail.Insert(0, Head);
-            Head = item;
-        }
-        else
-        {
-            Tail.Insert(index - 1, item);
-        }
-    }
-
+    /// <exception cref="NotSupportedException">The item is the only one left.</exception>
     public bool Remove(T item)
     {
-        var idx = IndexOf(item);
-        if (idx >= 0)
-        {
-            RemoveAt(idx);
-            return true;
-        }
-        return false;
+        var index = IndexOf(item);
+        if (index < 0)
+            return false;
+
+        RemoveAt(index);
+        return true;
     }
 
+    /// <exception cref="NotSupportedException">The item is the only one left.</exception>
     public void RemoveAt(int index)
     {
-        if ((uint)index >= (uint)Count)
-            throw new ArgumentOutOfRangeException(nameof(index));
-
-        if (Tail.Count == 0)
+        if (index == 0 && Count == 1)
             throw new NotSupportedException("Cannot remove the last element!");
 
-
-        if (index == 0)
-        {
-            Head = Tail[0];
-            Tail.RemoveAt(0);
-        }
-        else
-            Tail.RemoveAt(index - 1);
+        _items.RemoveAt(index);
     }
 
-    IEnumerator IEnumerable.GetEnumerator() => new Enumerator(this);
+    /// <exception cref="NotSupportedException">Always, as the list must not become empty.</exception>
+    public void Clear() => throw new NotSupportedException("A non-empty list cannot be cleared!");
 
-    public struct Enumerator : IEnumerator<T>, IEnumerator
-    {
-        private readonly NonEmptyList<T> _list;
-        private int _index;
-        private T? _current;
+    public List<T>.Enumerator GetEnumerator() => _items.GetEnumerator();
 
-        internal Enumerator(NonEmptyList<T> list)
-        {
-            _list = list;
-            _index = 0;
-            _current = default;
-        }
+    IEnumerator<T> IEnumerable<T>.GetEnumerator() => _items.GetEnumerator();
 
-        public void Dispose()
-        {
-        }
-
-        public bool MoveNext()
-        {
-            NonEmptyList<T> localList = _list;
-
-            if ((uint)_index < (uint)localList.Count)
-            {
-                _current = localList[_index];
-                _index++;
-                return true;
-            }
-
-            _index = _list.Count + 1;
-            _current = default;
-            return false;
-        }
-
-        public T Current => _current!;
-
-        object? IEnumerator.Current
-        {
-            get
-            {
-                if (_index == 0 || _index == _list.Count + 1)
-                    throw new IndexOutOfRangeException();
-
-                return Current;
-            }
-        }
-
-        void IEnumerator.Reset()
-        {
-            _index = 0;
-            _current = default;
-        }
-    }
+    IEnumerator IEnumerable.GetEnumerator() => _items.GetEnumerator();
 }
