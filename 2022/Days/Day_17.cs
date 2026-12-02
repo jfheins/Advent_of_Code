@@ -115,7 +115,7 @@ namespace AoC_2022.Days
 
         private State CalcOneBlock(State s)
         {
-            var rock = rocks[s.RockIdx].Replace('#', '@').Split("\r\n");
+            var rock = rocks[s.RockIdx].Replace('#', '@').ReplaceLineEndings("\n").Split('\n');
             var shiftIdx = s.ShiftIdx;
             var grid = new FiniteGrid2D<char>(7, 0, ' ');
             Debug.Assert(s.Tower.Max(p => p.Y) == 0);
