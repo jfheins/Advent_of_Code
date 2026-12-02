@@ -24,19 +24,19 @@ namespace AoC_2021.Days
                 var eastMoves = new HashSet<Point>();
                 foreach (var cc in _grid.Where(it => it.value == '>'))
                 {
-                    var neighbor = _grid.GetTupleWraparound(cc.pos.MoveTo(Direction.Right));
-                    if (neighbor.value == '.')
+                    var neighbor = _grid.Wrap(cc.pos.MoveTo(Direction.Right));
+                    if (_grid[neighbor] == '.')
                     {
-                        moves.Add(cc.pos, (neighbor.pos, '>'));
-                        eastMoves.Add(neighbor.pos);
+                        moves.Add(cc.pos, (neighbor, '>'));
+                        eastMoves.Add(neighbor);
                     }
                 }
                 foreach (var cc in _grid.Where(it => it.value == 'v'))
                 {
-                    var neighbor = _grid.GetTupleWraparound(cc.pos.MoveTo(Direction.Down));
-                    if ((neighbor.value == '.' && !eastMoves.Contains(neighbor.pos))
-                        || (neighbor.value == '>' && moves.ContainsKey(neighbor.pos)))
-                        moves.Add(cc.pos, (neighbor.pos, 'v'));
+                    var neighbor = _grid.Wrap(cc.pos.MoveTo(Direction.Down));
+                    if ((_grid[neighbor] == '.' && !eastMoves.Contains(neighbor))
+                        || (_grid[neighbor] == '>' && moves.ContainsKey(neighbor)))
+                        moves.Add(cc.pos, (neighbor, 'v'));
                 }
                 if (moves.Count > 0)
                 {

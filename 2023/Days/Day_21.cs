@@ -39,7 +39,7 @@ public sealed partial class Day_21 : BaseDay
         for (var i = 1; i <= goalIter; i++)
         {
             places = places.SelectMany(p => p.MoveLURD()).ToHashSet();
-            places.RemoveWhere(p => _grid.GetValueWraparound(p) == '#');
+            places.RemoveWhere(p => _grid[_grid.Wrap(p)] == '#');
 
             if ((i > gridSize) && (goalIter - i) % gridSize == 0)
             {

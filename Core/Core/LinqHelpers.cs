@@ -174,15 +174,13 @@ public static class LinqHelpers
     
     public static int Modulo(this int x, int ringSize)
     {
-        while (x < 0)
-            x += ringSize;
-        return x % ringSize;
+        var rem = x % ringSize;
+        return rem < 0 ? rem + ringSize : rem;
     }
     public static long Modulo(this long x, long ringSize)
     {
-        while (x < 0)
-            x += ringSize;
-        return x % ringSize;
+        var rem = x % ringSize;
+        return rem < 0 ? rem + ringSize : rem;
     }
 
     public static int OneBasedModulo(this int x, int ringSize) => (x + ringSize - 1) % ringSize + 1;

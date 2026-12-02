@@ -53,7 +53,7 @@ namespace AoC_2021.Days
                 var gridY = y / _grid.Height;
                 var totalWrap = gridX + gridY;
 
-                var originalValue = _grid.GetValueWraparound(x, y) - '0';
+                var originalValue = _grid[_grid.Wrap(new Point(x, y))] - '0';
                 return (short)(originalValue + totalWrap).OneBasedModulo(9);
             }
         }

@@ -29,9 +29,7 @@ public sealed class Day_14 : BaseDay
         {
             foreach (var r in robots)
             {
-                var x = (r.Pos.X + r.V.Width).Modulo(grid.Width);
-                var y = (r.Pos.Y + r.V.Height).Modulo(grid.Height);
-                r.Pos = new Point(x, y);
+                r.Pos = grid.Wrap(r.Pos + r.V);
             }
         }
 
@@ -68,9 +66,7 @@ public sealed class Day_14 : BaseDay
         {
             foreach (var r in robots)
             {
-                var x = (r.Pos.X + r.V.Width).Modulo(grid.Width);
-                var y = (r.Pos.Y + r.V.Height).Modulo(grid.Height);
-                r.Pos = new Point(x, y);
+                r.Pos = grid.Wrap(r.Pos + r.V);
             }
 
             if (CouldBeTree(robots))

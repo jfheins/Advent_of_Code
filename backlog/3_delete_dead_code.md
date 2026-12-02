@@ -6,7 +6,7 @@ No solution used these when checked by name. Check again, then delete with their
 
 - `PriorityDictionary` (two members just `throw null`), `Grid2` in `Grid.cs`, `TinyList`
 - In `LinqHelpers`: `Triplewise`, `StartingIndex`, `Select2D`, `ToRanges`, `GetOrEmpty`, `IndexWhereOn`
-- `SetValueWraparound`, `InsertRow`, `InsertCol` in `FiniteGrid2D`
+- `InsertRow`, `InsertCol` in `FiniteGrid2D`
 
 Ask me before deleting `IntCodeComputer` and `LongCodeComputer` (about 910 lines with tests): they are only useful for 2019.
 

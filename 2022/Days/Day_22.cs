@@ -36,7 +36,8 @@ namespace AoC_2022.Days
                     var steps = int.Parse(move);
                     for (int i = 0; i < steps; i++)
                     {
-                        var nextTile = _map.GetTupleWraparound(pos.MoveTo(face, 1));
+                        var nextPos = _map.Wrap(pos.MoveTo(face, 1));
+                        var nextTile = (pos: nextPos, value: _map[nextPos]);
                         if (nextTile.value == ' ')
                         {
                             if (face == Direction.Right)

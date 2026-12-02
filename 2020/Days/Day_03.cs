@@ -9,11 +9,11 @@ namespace AoC_2020.Days
 {
     public class Day_03 : BaseDay
     {
-        private readonly WrappingXGrid2D<char> _input;
+        private readonly FiniteGrid2D<char> _input;
 
         public Day_03()
         {
-            _input = new WrappingXGrid2D<char>(File.ReadAllLines(InputFilePath));
+            _input = new FiniteGrid2D<char>(File.ReadAllLines(InputFilePath));
         }
 
         public override string Solve_1()
@@ -27,8 +27,8 @@ namespace AoC_2020.Days
             var delta = new Size(dx, dy);
             return Enumerable.Range(0, int.MaxValue)
                 .Select(x => origin + (x * delta))
-                .TakeWhile(_input.Contains)
-                .Count(p => _input[p] == '#');
+                .TakeWhile(p => p.Y < _input.Height)
+                .Count(p => _input[_input.Wrap(p)] == '#');
         }
 
         public override string Solve_2()
