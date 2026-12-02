@@ -43,16 +43,11 @@ public sealed class Day_06 : BaseDay
         var grid = new FiniteGrid2D<char>(_input);
         var guard = grid.FindFirst('^');
         grid[guard] = '.';
-        var po = new HashSet<Point>();
-
-        _visited.ExceptFor(guard).AsParallel().Where(p => MakesLoop(grid, guard, p)).ForAll(x => po.Add(x));
-        
-        // foreach (var p in _visited.ExceptFor(guard))
-        // {
-        //     if (MakesLoop(grid, guard, p))
-        //         po.Add(p);
-        //
-        // }
+        var po = _visited
+            .ExceptFor(guard)
+            .AsParallel()
+            .Where(p => MakesLoop(grid, guard, p))
+            .ToHashSet();
 
         foreach (var p in _visited)
             grid[p] = 'x';
