@@ -71,11 +71,13 @@ static class Program
                     handler.Proxy = new WebProxy(proxy);
                     handler.UseProxy = true;
                 });
+            Console.WriteLine("Using proxy " + proxy);
         }
     }
 
     private static async Task DownloadDay((int day, string destPath) input, string cookie)
     {
+        Console.WriteLine("Fetching Day " + input.day + " input...");
         var url = $"https://adventofcode.com/2026/day/{input.day}/input";
         var res = await url.WithCookie("session", cookie).GetStringAsync();
         await File.WriteAllTextAsync(input.destPath, res);
