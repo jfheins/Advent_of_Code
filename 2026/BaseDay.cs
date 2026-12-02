@@ -11,9 +11,12 @@ public abstract class BaseDay : BaseProblem
         get
         {
             var index = CalculateIndex().ToString("D2");
-            return Path.Combine(InputFileDirPath, $"Day_{index}.{InputFileExtension.TrimStart('.')}");
+            return Path.Combine(
+                InputFileDirPath,
+                $"Day_{index}.{InputFileExtension.TrimStart('.')}"
+            );
         }
     }
 
-    public virtual void Clear() {}
+    public virtual void Clear() { }
 }

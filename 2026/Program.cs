@@ -12,14 +12,20 @@ static class Program
         if (File.Exists("cookie.secret"))
         {
             var missingDays = AllDays()
-                .Select(className => (dayNumber: className.ParseInts(1).Last(), destPath: $"Inputs/{className}.txt"))
+                .Select(className =>
+                    (dayNumber: className.ParseInts(1).Last(), destPath: $"Inputs/{className}.txt")
+                )
                 .Where(t => t.dayNumber > 0)
-                .ExceptWhere(t => File.Exists(t.destPath)).ToList();
+                .ExceptWhere(t => File.Exists(t.destPath))
+                .ToList();
             if (missingDays.Count > 0)
             {
                 var cookie = await File.ReadAllTextAsync("cookie.secret");
                 await Task.WhenAll(missingDays.Select(tuple => DownloadDay(tuple, cookie)));
-                Console.WriteLine("Downloaded input for days: " + string.Join(" ", missingDays.Select2((n, _) => n)));
+                Console.WriteLine(
+                    "Downloaded input for days: "
+                        + string.Join(" ", missingDays.Select2((n, _) => n))
+                );
             }
         }
 
@@ -32,7 +38,8 @@ static class Program
         });
     }
 
-    private static async ValueTask WarmUp<T>() where T : BaseDay, new()
+    private static async ValueTask WarmUp<T>()
+        where T : BaseDay, new()
     {
         var instance = new T();
         for (var i = 0; i < 20; i++)
@@ -45,10 +52,11 @@ static class Program
         await Task.Delay(50);
     }
 
-    private static IEnumerable<string> AllDays() => typeof(BaseDay)
-        .Assembly.GetTypes()
-        .Where(t => t.IsClass && t.IsSubclassOf(typeof(BaseDay)) && !t.IsAbstract)
-        .Select(it => it.Name);
+    private static IEnumerable<string> AllDays() =>
+        typeof(BaseDay)
+            .Assembly.GetTypes()
+            .Where(t => t.IsClass && t.IsSubclassOf(typeof(BaseDay)) && !t.IsAbstract)
+            .Select(it => it.Name);
 
     private static async Task DownloadDay((int day, string destPath) input, string cookie)
     {
