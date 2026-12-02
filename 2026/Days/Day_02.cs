@@ -26,8 +26,7 @@ public sealed class Day_02 : BaseDay
     public override async ValueTask<string> Solve_2()
     {
         var c = _input.CountBy(x => x).ToDictionary();
-        var program = string.Concat("rvbgyo".Select(it => new string(it, c.GetValueOrDefault(it))));
-
+        var program = "rvbgyo".SelectMany(it => new string(it, c.GetValueOrDefault(it)));
         return program.Aggregate(0, (pos, i) => pos + DistanceToNext(pos, i)).ToString();
     }
 }
