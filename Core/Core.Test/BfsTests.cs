@@ -150,5 +150,33 @@ namespace Core.Test
             Assert.AreEqual(resultCount, result.Count);
             Assert.AreEqual(5151, expansionCount);
         }
+
+        [TestMethod]
+        [DataRow("FindAll")]
+        [DataRow("FindLeafs")]
+        [DataRow("FindReachable")]
+        public void ReportsWorkingSetBeforeVisitedCount(string method)
+        {
+            var bfs = new BreadthFirstSearch<int>(
+                null,
+                x => x == 0 ? new[] { 1, 2, 3 } : Enumerable.Empty<int>());
+            var reports = new List<(int workingSet, int visited)>();
+            void Report(int workingSet, int visited) => reports.Add((workingSet, visited));
+
+            switch (method)
+            {
+                case "FindAll":
+                    _ = bfs.FindAll(0, _ => false, Report);
+                    break;
+                case "FindLeafs":
+                    _ = bfs.FindLeafs(0, Report);
+                    break;
+                default:
+                    _ = bfs.FindReachable(0, Report);
+                    break;
+            }
+
+            CollectionAssert.AreEqual(new[] { (1, 0), (3, 1) }, reports);
+        }
     }
 }

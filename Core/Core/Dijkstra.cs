@@ -1,10 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
-
-using C5;
-
-using SCG = System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace Core
 {
@@ -12,15 +10,15 @@ namespace Core
     {
         public delegate void ProgressReporterCallback(int workingSetCount, int visitedCount);
 
-        private readonly SCG.IEqualityComparer<TNode> _comparer;
-        private readonly Func<TNode, SCG.IEnumerable<(TNode node, float cost)>> _expander;
+        private readonly IEqualityComparer<TNode> _comparer;
+        private readonly Func<TNode, IEnumerable<(TNode node, float cost)>> _expander;
 
         /// <summary>
         ///     Prepares a Dijkstra search.
         /// </summary>
         /// <param name="expander">Callback to get the possible nodes from a source node</param>
-        public DijkstraSearch(SCG.IEqualityComparer<TNode>? comparer,
-                              Func<TNode, SCG.IEnumerable<(TNode node, float cost)>> expander)
+        public DijkstraSearch(IEqualityComparer<TNode>? comparer,
+                              Func<TNode, IEnumerable<(TNode node, float cost)>> expander)
         {
             _comparer = comparer ?? EqualityComparer<TNode>.Default;
             _expander = expander;
@@ -34,91 +32,85 @@ namespace Core
             return result.FirstOrDefault();
         }
 
-        public SCG.IList<DijkstraPath> FindAll(TNode initialNode,
+        public IList<DijkstraPath> FindAll(TNode initialNode,
                                                Func<TNode, bool> targetPredicate,
                                                ProgressReporterCallback? progressReporter =
                                                    null,
                                                int minResults = int.MaxValue)
         {
-            var initial = (initialNode, 0f).ToEnumerable();
-            return FindAll(initial, targetPredicate, progressReporter, minResults);
-        }
+            // Per node: the cheapest cost queued so far, and whether the node is finished
+            var states = new Dictionary<TNode, NodeState>(_comparer);
+            // Costs are never updated in the queue. A cheaper path adds a second entry,
+            // and the outdated one is skipped when it is dequeued.
+            var nodeQueue = new PriorityQueue<DijkstraNode, float>();
+            var visitedCount = 0;
 
+            var origin = new DijkstraNode(initialNode);
+            nodeQueue.Enqueue(origin, origin.Cost);
 
-        public SCG.IList<DijkstraPath> FindAll(SCG.IEnumerable<(TNode node, float cost)> initial,
-                                               Func<TNode, bool> targetPredicate,
-                                               ProgressReporterCallback? progressReporter =
-                                                   null,
-                                               int minResults = int.MaxValue)
-        {
-            var visitedNodes = new HashSet<TNode>(_comparer);
-            var nodeQueue = new IntervalHeap<DijkstraNode>();
-
-            var initialNodes = initial.ToList();
-            var origin = new DijkstraNode(initialNodes.Single(t => t.cost == 0).node);
-
-            if (initialNodes.Count > 1)
-            {
-                _ = visitedNodes.Add(origin.Item);
-                foreach (var (node, cost) in initialNodes.Where(t => t.cost > 0))
-                {
-                    var dijkstraNode = new DijkstraNode(node, origin, cost);
-                    IPriorityQueueHandle<DijkstraNode> handle = null!; // C5 allocates a new handle when passed null
-                    _ = nodeQueue.Add(ref handle, dijkstraNode);
-                    dijkstraNode.Handle = handle;
-                }
-            }
-            else
-            {
-                IPriorityQueueHandle<DijkstraNode> handle = null!; // C5 allocates a new handle when passed null
-                _ = nodeQueue.Add(ref handle, origin);
-                origin.Handle = handle;
-            }
-
-
-            var results = new ArrayList<DijkstraPath>();
+            var results = new List<DijkstraPath>();
 
             while (nodeQueue.Count > 0)
             {
-                progressReporter?.Invoke(visitedNodes.Count, nodeQueue.Count);
+                progressReporter?.Invoke(nodeQueue.Count, visitedCount);
 
                 DijkstraNode nextNode;
                 do
                 {
-                    // The queue could contain visited nodes because deduping on insert is slow
-                    nextNode = nodeQueue.DeleteMin();
-                } while (visitedNodes.Contains(nextNode.Item) && nodeQueue.Count > 0);
-
-                if (visitedNodes.Contains(nextNode.Item))
-                {
-                    break;
-                }
-                
-                _ = visitedNodes.Add(nextNode.Item);
+                    if (!nodeQueue.TryDequeue(out nextNode!, out _))
+                    {
+                        return results;
+                    }
+                } while (!TryVisit(nextNode.Item));
 
                 if (targetPredicate(nextNode.Item))
                 {
-                    _ = results.Add(new DijkstraPath(nextNode));
+                    results.Add(new DijkstraPath(nextNode));
                     if (results.Count >= minResults)
                     {
                         break;
                     }
                 }
 
-                var expanded = _expander(nextNode.Item)
-                    .Where(step => !visitedNodes.Contains(step.node))
-                    .Select(step => new DijkstraNode(step.node, nextNode, step.cost))
-                    .ToList();
-
-                foreach (var newNode in expanded)
+                foreach (var (node, edgeCost) in _expander(nextNode.Item))
                 {
-                    IPriorityQueueHandle<DijkstraNode> handle = null!; // C5 allocates a new handle when passed null
-                    _ = nodeQueue.Add(ref handle, newNode);
-                    newNode.Handle = handle;
+                    EnqueueIfCheaper(node, nextNode, edgeCost);
                 }
             }
 
             return results;
+
+            bool TryVisit(TNode node)
+            {
+                ref var state = ref CollectionsMarshal.GetValueRefOrAddDefault(states, node, out _);
+                if (state.IsVisited)
+                {
+                    return false;
+                }
+
+                state.IsVisited = true;
+                visitedCount++;
+                return true;
+            }
+
+            void EnqueueIfCheaper(TNode node, DijkstraNode predecessor, float edgeCost)
+            {
+                var cost = predecessor.Cost + edgeCost;
+                ref var state = ref CollectionsMarshal.GetValueRefOrAddDefault(states, node, out var isKnown);
+                if (isKnown && (state.IsVisited || cost >= state.BestCost))
+                {
+                    return;
+                }
+
+                state.BestCost = cost;
+                nodeQueue.Enqueue(new DijkstraNode(node, predecessor, cost), cost);
+            }
+        }
+
+        private struct NodeState
+        {
+            public float BestCost;
+            public bool IsVisited;
         }
 
         public class DijkstraPath : IPath<TNode>
@@ -145,7 +137,7 @@ namespace Core
             public float Cost { get; set; }
         }
 
-        public class DijkstraNode : IComparable<DijkstraNode>
+        public class DijkstraNode
         {
             internal DijkstraNode(TNode item)
             {
@@ -154,26 +146,18 @@ namespace Core
                 Cost = 0f;
             }
 
-            internal DijkstraNode(TNode item, DijkstraNode predecessor, float edgeCost = 0)
+            internal DijkstraNode(TNode item, DijkstraNode predecessor, float cost)
             {
                 Item = item;
                 Predecessor = predecessor;
-                Cost = predecessor.Cost + edgeCost;
+                Cost = cost;
             }
 
             public float Cost { get; }
             public TNode Item { get; }
             private DijkstraNode? Predecessor { get; }
-            public IPriorityQueueHandle<DijkstraNode>? Handle { get; set; }
 
-            public int CompareTo(DijkstraNode? other)
-            {
-                if (other is null)
-                    return 1;
-                return Cost.CompareTo(other.Cost);
-            }
-
-            public SCG.IEnumerable<TNode> GetHistory()
+            public IEnumerable<TNode> GetHistory()
             {
                 var pointer = this;
                 do

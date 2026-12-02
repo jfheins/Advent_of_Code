@@ -120,5 +120,18 @@ namespace Core.Test
                 Assert.AreEqual(targets[hit.Target], hit.Cost, 1e-6f);
             }
         }
+
+        [TestMethod]
+        public void ReportsWorkingSetBeforeVisitedCount()
+        {
+            var search = new DijkstraSearch<int>(
+                null,
+                x => x == 0 ? new[] { (1, 1f), (2, 2f), (3, 3f) } : Enumerable.Empty<(int, float)>());
+            var reports = new List<(int workingSet, int visited)>();
+
+            _ = search.FindAll(0, _ => false, (workingSet, visited) => reports.Add((workingSet, visited)));
+
+            CollectionAssert.AreEqual(new[] { (1, 0), (3, 1), (2, 2), (1, 3) }, reports);
+        }
     }
 }

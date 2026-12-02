@@ -79,7 +79,7 @@ namespace Core
 
             while (nextNodes.Count > 0)
             {
-                progressReporter?.Invoke(visitedNodes.Count, nextNodes.Count);
+                progressReporter?.Invoke(nextNodes.Count, visitedNodes.Count);
 
                 visitedNodes.UnionWith(nextNodes);
 
@@ -115,7 +115,7 @@ namespace Core
 
             while (nextNodes.Count > 0)
             {
-                progressReporter?.Invoke(visitedNodes.Count, nextNodes.Count);
+                progressReporter?.Invoke(nextNodes.Count, visitedNodes.Count);
                 visitedNodes.UnionWith(nextNodes);
 
                 var expanded = SequentialExpandTuple(nextNodes, visitedNodes).ToList();
@@ -147,7 +147,7 @@ namespace Core
 
             while (nextNodes.Count > 0)
             {
-                progressReporter?.Invoke(visitedNodes.Count, nextNodes.Count);
+                progressReporter?.Invoke(nextNodes.Count, visitedNodes.Count);
                 visitedNodes.UnionWith(nextNodes);
 
                 var expanded = SequentialExpandTuple(nextNodes, visitedNodes).ToList();
