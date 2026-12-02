@@ -2,6 +2,7 @@
 using AoCHelper;
 using Core;
 using Flurl.Http;
+using System.Net;
 
 namespace AoC_2026;
 
@@ -20,6 +21,7 @@ static class Program
                 .ToList();
             if (missingDays.Count > 0)
             {
+                ConfigureProxy();
                 var cookie = await File.ReadAllTextAsync("cookie.secret");
                 await Task.WhenAll(missingDays.Select(tuple => DownloadDay(tuple, cookie)));
                 Console.WriteLine(
@@ -57,6 +59,20 @@ static class Program
             .Assembly.GetTypes()
             .Where(t => t.IsClass && t.IsSubclassOf(typeof(BaseDay)) && !t.IsAbstract)
             .Select(it => it.Name);
+
+    private static void ConfigureProxy()
+    {
+        var proxy = Environment.GetEnvironmentVariable("HTTPS_PROXY");
+        if (!string.IsNullOrWhiteSpace(proxy))
+        {
+            FlurlHttp.ConfigureClientForUrl("https://adventofcode.com")
+                .ConfigureInnerHandler(handler =>
+                {
+                    handler.Proxy = new WebProxy(proxy);
+                    handler.UseProxy = true;
+                });
+        }
+    }
 
     private static async Task DownloadDay((int day, string destPath) input, string cookie)
     {
