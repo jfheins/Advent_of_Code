@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 namespace Core;
 
@@ -13,10 +14,10 @@ public class Rectangle2D(Point topLeft, int width, int height)
     /// Point that is NOT in the rectangle any more (exclusive upper bound)
     /// </summary>
     public Point BottomRight => new(TopLeft.X + Width, TopLeft.Y + Height);
-        
+
     public int Width { get; } = width;
     public int Height { get; } = height;
-    
+
     public long Area => Width * (long)Height;
 
     public Rectangle2D(int x, int y, int width, int height)
@@ -27,17 +28,14 @@ public class Rectangle2D(Point topLeft, int width, int height)
     public Point Center => new(TopLeft.X + Width / 2, TopLeft.Y + Height / 2);
 
     /// <summary>
-    ///  Yields all corners, inclusive
+    ///  Returns all corners, inclusive
     /// </summary>
-    public IEnumerable<Point> Corners
+    public Point[] Corners
     {
         get
         {
             var inclEnd = new Point(BottomRight.X - 1, BottomRight.Y - 1);
-            yield return TopLeft;
-            yield return new Point(inclEnd.X, TopLeft.Y);
-            yield return inclEnd;
-            yield return new Point(TopLeft.X, inclEnd.Y);
+            return [TopLeft, new Point(inclEnd.X, TopLeft.Y), inclEnd, new Point(TopLeft.X, inclEnd.Y)];
         }
     }
 

@@ -37,21 +37,20 @@ public sealed class Day_03 : BaseDay
 
     public override async ValueTask<string> Solve_2()
     {
-        var allPoints = _input.Keys.ToList();
-        var squares = new List<Point[]>();
+        var allPoints = _input.Keys.ToHashSet();
+        var squares = new List<(Point TopPoint, Size Side)>();
 
-        foreach (var topPoint in _input.Keys)
+        foreach (var topPoint in allPoints)
         {
             foreach (var p2 in allPoints.Where(it => it.X > topPoint.X && it.Y >= topPoint.Y))
             {
                 var oneSide = new Size(p2.Minus(topPoint));
-                var secondSide = new Size(-oneSide.Height, oneSide.Width);
+                var secondSide = new Size(-oneSide.Height, oneSide.Width); // oneSide turned 90°
                 var p3 = topPoint + secondSide; // the other adjacent corner
-
-                if (_input.GetValueOrDefault(p3, '.') != '#') continue;
                 var p4 = topPoint + oneSide + secondSide;
-                if (_input.GetValueOrDefault(p4, '.') != '#') continue;
-                squares.Add([topPoint, p2, p3, p4]);
+
+                if (allPoints.Contains(p3) && allPoints.Contains(p4))
+                    squares.Add((topPoint, oneSide));
             }
         }
 
