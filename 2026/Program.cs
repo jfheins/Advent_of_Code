@@ -31,7 +31,7 @@ static class Program
             }
         }
 
-        await Solver.SolveAll(c =>
+        await Solver.SolveLast(c =>
         {
             c.ShowConstructorElapsedTime = true;
             c.ShowTotalElapsedTimePerDay = true;
