@@ -4,47 +4,48 @@ namespace AoC_2026.Days;
 
 public sealed class Day_04 : BaseDay
 {
-    private readonly string[] _input;
+    private const char Illegible = '?';
+    private readonly string[] _barcodes;
 
     public Day_04()
     {
-        _input = File.ReadAllLines(InputFilePath);
+        _barcodes = File.ReadAllLines(InputFilePath);
     }
 
-    public override async ValueTask<string> Solve_1()
-    {
-        foreach (var l in _input)
-            Console.WriteLine(l + " => " + GetMinInstructions(l));
-        return _input.Sum(GetMinInstructions).ToString();
-    }
+    public override async ValueTask<string> Solve_1() => _barcodes.Sum(FewestInstructions).ToString();
 
-    private int GetMinInstructions(string barcode)
+    public override async ValueTask<string> Solve_2() => FewestInstructions(string.Concat(_barcodes)).ToString();
+
+    /// <summary>
+    /// Fewest instructions the printer needs to reprint the barcode by repeating them.
+    /// Illegible colors may be printed in any color.
+    /// </summary>
+    private static int FewestInstructions(string barcode)
     {
-    outer: for (var len = 1; len <= barcode.Length; len++)
+        Span<char> printerMemory = barcode.Length <= 128 ? stackalloc char[barcode.Length] : new char[barcode.Length];
+        for (var count = 1; count < barcode.Length; count++)
         {
-            // can we do it with len program?
-            var candidate = new char[len];
-            Array.Fill(candidate, '?');
-            for (int i = 0; i < barcode.Length; i++)
-            {
-                // try to set the spot in the program to fit this
-                var programSpot = i % len;
-                var barcodeChar = barcode[i];
-                if (barcodeChar == '?' || candidate[programSpot] == barcodeChar)
-                    continue;
-                if (candidate[programSpot] == '?')
-                    candidate[programSpot] = barcodeChar;
-                else
-                    continue outer;
-            }
-            // we can
-            return len;
+            if (CanPrint(barcode, printerMemory[..count]))
+                return count;
         }
         return barcode.Length;
     }
 
-    public override async ValueTask<string> Solve_2()
+    private static bool CanPrint(ReadOnlySpan<char> barcode, Span<char> instructions)
     {
-        return GetMinInstructions(string.Concat(_input)).ToString();
+        instructions.Fill(Illegible);
+        for (var i = 0; i < barcode.Length; i++)
+        {
+            var barcodeColor = barcode[i];
+            if (barcodeColor == Illegible)
+                continue; // program may have any color
+
+            ref var instruction = ref instructions[i % instructions.Length];
+            if (instruction == Illegible)
+                instruction = barcodeColor;
+            else if (instruction != barcodeColor) // one instruction would hit 2 different colors
+                return false;
+        }
+        return true;
     }
 }
