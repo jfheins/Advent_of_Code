@@ -43,15 +43,20 @@ static class Program
     private static async ValueTask WarmUp<T>()
         where T : BaseDay, new()
     {
+        // Tiered JIT: methods go tier0 -> instrumented (PGO) -> tier1, each step needing ~30 calls
+        // and a quiet period of ~100ms before call counting starts. Two rounds get past both steps.
         var instance = new T();
-        for (var i = 0; i < 40; i++)
+        for (var round = 0; round < 4; round++)
         {
-            instance.Clear();
-            await instance.Solve_1();
-            await instance.Solve_2();
-        }
+            for (var i = 0; i < 50; i++)
+            {
+                instance.Clear();
+                await instance.Solve_1();
+                await instance.Solve_2();
+            }
 
-        await Task.Delay(150);
+            await Task.Delay(150);
+        }
     }
 
     private static IEnumerable<string> AllDays() =>
