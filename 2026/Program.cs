@@ -44,14 +44,14 @@ static class Program
         where T : BaseDay, new()
     {
         var instance = new T();
-        for (var i = 0; i < 20; i++)
+        for (var i = 0; i < 40; i++)
         {
             instance.Clear();
             await instance.Solve_1();
             await instance.Solve_2();
         }
 
-        await Task.Delay(50);
+        await Task.Delay(150);
     }
 
     private static IEnumerable<string> AllDays() =>
