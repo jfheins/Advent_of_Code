@@ -22,29 +22,38 @@ public sealed class Day_04 : BaseDay
     /// </summary>
     private static int FewestInstructions(string barcode)
     {
-        Span<char> printerMemory = barcode.Length <= 128 ? stackalloc char[barcode.Length] : new char[barcode.Length];
         for (var count = 1; count < barcode.Length; count++)
         {
-            if (CanPrint(barcode, printerMemory[..count]))
+            if (CanPrint(barcode, count))
                 return count;
         }
         return barcode.Length;
     }
 
-    private static bool CanPrint(ReadOnlySpan<char> barcode, Span<char> instructions)
+    /// <summary>
+    /// Lays the barcode out in rows of <paramref name="count"/> - every column is printed by one instruction,
+    /// so each column must be unicolor (one color plus illegible spots).
+    /// </summary>
+    private static bool CanPrint(ReadOnlySpan<char> barcode, int count)
     {
-        instructions.Fill(Illegible);
-        for (var i = 0; i < barcode.Length; i++)
+        for (var column = 0; column < count; column++)
         {
-            var barcodeColor = barcode[i];
-            if (barcodeColor == Illegible)
-                continue; // program may have any color
-
-            ref var instruction = ref instructions[i % instructions.Length];
-            if (instruction == Illegible)
-                instruction = barcodeColor;
-            else if (instruction != barcodeColor) // one instruction would hit 2 different colors
+            if (!IsUnicolor(barcode, column, count))
                 return false;
+        }
+        return true;
+    }
+
+    private static bool IsUnicolor(ReadOnlySpan<char> barcode, int start, int stride)
+    {
+        var color = Illegible;
+        foreach (var c in barcode.Strided(start, stride))
+        {
+            if (c == Illegible || c == color)
+                continue;
+            if (color != Illegible)
+                return false;
+            color = c;
         }
         return true;
     }
