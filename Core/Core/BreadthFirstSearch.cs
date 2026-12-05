@@ -28,18 +28,20 @@ namespace Core
         [CanBeNull]
         public IPath<TNode>? FindFirst(TNode initialNode,
                                       Func<TNode, bool> targetPredicate,
-                                      ProgressReporterCallback? progressReporter = null)
+                                      ProgressReporterCallback? progressReporter = null,
+                                      int maxDepth = int.MaxValue)
         {
-            var result = FindAll(initialNode, targetPredicate, progressReporter, 1);
+            var result = FindAll(initialNode, targetPredicate, progressReporter, 1, maxDepth);
             return result.FirstOrDefault();
         }
 
         [CanBeNull]
         public IPath<TNode>? FindFirst(TNode initialNode,
                                       Func<NodeWithPredecessor, bool> targetPredicate,
-                                      ProgressReporterCallback? progressReporter = null)
+                                      ProgressReporterCallback? progressReporter = null,
+                                      int maxDepth = int.MaxValue)
         {
-            var result = FindAll2(initialNode, targetPredicate, progressReporter, 1);
+            var result = FindAll2(initialNode, targetPredicate, progressReporter, 1, maxDepth);
             return result.FirstOrDefault();
         }
 
@@ -47,19 +49,23 @@ namespace Core
         public IList<IPath<TNode>> FindAll(TNode initialNode,
                                            Func<TNode, bool> targetPredicate,
                                            ProgressReporterCallback? progressReporter = null,
-                                           int minResults = int.MaxValue)
+                                           int minResults = int.MaxValue,
+                                           int maxDepth = int.MaxValue)
         {
-            return FindAll2(initialNode, bfsnode => targetPredicate(bfsnode.Item), progressReporter, minResults);
+            return FindAll2(initialNode, bfsnode => targetPredicate(bfsnode.Item), progressReporter, minResults, maxDepth);
         }
 
+        /// <param name="maxDepth">Nodes farther than this many steps from the initial node are neither expanded nor reported.</param>
         [NotNull]
         public IList<IPath<TNode>> FindAll2(TNode initialNode,
                                            Func<NodeWithPredecessor, bool> targetPredicate,
                                            ProgressReporterCallback? progressReporter = null,
-                                           int minResults = int.MaxValue)
+                                           int minResults = int.MaxValue,
+                                           int maxDepth = int.MaxValue)
         {
             if (targetPredicate == null)
                 throw new ArgumentNullException(nameof(targetPredicate), "A meaningful targetPredicate must be provided");
+            ArgumentOutOfRangeException.ThrowIfNegative(maxDepth);
 
             var visitedNodes = new HashSet<NodeWithPredecessor>(_comparer);
             var initial = new NodeWithPredecessor(initialNode);
@@ -76,8 +82,8 @@ namespace Core
                 results.Add(new BfsPath(initialNode));
             }
 
-
-            while (nextNodes.Count > 0)
+            var depth = 0;
+            while (nextNodes.Count > 0 && depth < maxDepth)
             {
                 progressReporter?.Invoke(nextNodes.Count, visitedNodes.Count);
 
@@ -85,6 +91,7 @@ namespace Core
 
                 var expanded = expander(nextNodes);
                 nextNodes = new HashSet<NodeWithPredecessor>(expanded, _comparer);
+                depth++;
 
                 foreach (var node in nextNodes)
                 {
