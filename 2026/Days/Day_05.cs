@@ -18,15 +18,13 @@ public sealed partial class Day_05 : BaseDay
     public override async ValueTask<string> Solve_1()
     {
         var search = new BreadthFirstSearch<long>(null, Expander) { PerformParallelSearch = false };
-        var res = search.FindAll(0L, _ => true, maxDepth: 3);
-        return res.Select(it => it.Target).Distinct().Sum().ToString();
+        return search.FindReachable(0L, maxDepth: 3).Sum().ToString();
     }
 
     public override async ValueTask<string> Solve_2()
     {
         var search = new BreadthFirstSearch<long>(null, Expander2) { PerformParallelSearch = false };
-        var res = search.FindAll(0L, _ => true);
-        return res.Select(it => it.Target).Distinct().Sum().ToString();
+        return search.FindReachable(0L).Sum().ToString();
     }
 
     // Example: [9] [*9] [/2] [1->9] [oct] [bksp]
