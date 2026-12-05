@@ -16,14 +16,14 @@ public sealed class Day_05 : BaseDay
     /*
     [9] [*9] [/2] [1->9] [oct] [bksp]
     */
-    // readonly Func<long, long>[] buttons = [
-    //         x => Append(x, 9),
-    //         x => Multiply(x, 9),
-    //         x => Divide(x, 2),
-    //         x => ReplaceDigit(x, '1', '9'),
-    //         Octal,
-    //         Backspace,
-    //     ];
+    readonly Func<long, long>[] buttons1 = [
+            x => Append(x, 9),
+            x => Multiply(x, 9),
+            x => Divide(x, 2),
+            x => ReplaceDigit(x, '1', '9'),
+            Octal,
+            Backspace,
+        ];
 
     readonly Func<long, long>[] buttons = [
         Backspace,
@@ -41,11 +41,13 @@ public sealed class Day_05 : BaseDay
     {
         var search = new BreadthFirstSearch<long>(null, Expander);
         var res = search.FindAll2(0L, node => true, maxDepth: 3);
+        return res.Select(it => it.Target).Distinct().Sum().ToString();
+    }
 
-        foreach (var x in res.OrderBy(it => it.Target))
-
-            Console.WriteLine(x.Target + " reached in " + x.Length);
-
+    public override async ValueTask<string> Solve_2()
+    {
+        var search = new BreadthFirstSearch<long>(null, Expander2);
+        var res = search.FindAll2(0L, node => true);
         return res.Select(it => it.Target).Distinct().Sum().ToString();
     }
 
@@ -62,9 +64,9 @@ public sealed class Day_05 : BaseDay
         return buttons.Select(b => b(arg));
     }
 
-    public override async ValueTask<string> Solve_2()
+    private IEnumerable<long> Expander2(long arg)
     {
-        return "-";
+        return buttons.Select(b => Limit(arg, b(arg)));
+        static long Limit(long argument, long result) => result > 9999 ? argument : result;
     }
-
 }
