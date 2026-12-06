@@ -61,6 +61,22 @@ namespace Core
         }
         public static Point TurnCounterClockwise(this Point p, int degrees) => p.TurnClockwise(-degrees);
 
+        /// <summary>
+        ///     Exact rotation by quarter turns around the origin, clockwise as seen with y pointing down
+        ///     (same direction as <see cref="TurnClockwise"/>). Negative values turn counter-clockwise.
+        /// </summary>
+        public static Point TurnQuarterClockwise(this Point p, int quarterTurns = 1)
+            => quarterTurns.Modulo(4) switch
+            {
+                0 => p,
+                1 => new Point(-p.Y, p.X),
+                2 => new Point(-p.X, -p.Y),
+                _ => new Point(p.Y, -p.X),
+            };
+
+        /// <summary>Mirrors left-right across the y axis.</summary>
+        public static Point FlipX(this Point p) => new(-p.X, p.Y);
+
         public static (Point whole, Size rem) DivMod(this Point p, int x, int y)
         {
             var rem = new Size(p.X.Modulo(x), p.Y.Modulo(y));

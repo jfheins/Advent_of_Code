@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Drawing;
 using Core;
 using Google.OrTools.Sat;
 
@@ -39,70 +40,49 @@ public sealed class Day_06 : BaseDay
 
     public override async ValueTask<string> Solve_2()
     {
+        var grid = BuildGrid();
 
-
-        var corner = corners[0];
-        var cornerNeighbors = adj[corner].ToArray();
-
-        // The two neighbor orders are mirror images; the four rotations of each cover all 8 orientations.
-        foreach (var (xNeighbor, yNeighbor) in new[] { (cornerNeighbors[0], cornerNeighbors[1]), (cornerNeighbors[1], cornerNeighbors[0]) })
-        {
-            var grid = BuildGrid(corner, xNeighbor, yNeighbor);
-            for (var i = 0; i < 4; i++)
-            {
-                if (TryGetOffset(grid, out var offset))
-                    return Solution(grid, offset);
-                grid = Rotate(grid);
-            }
-        }
-
-        return "-";
-
-        // returns the coords of the 2026 node, e.g. 12,22
-        string Solution(int[,] grid, (int dx, int dy) offset)
-        {
-            var (x, y, _) = grid.WithXY().First(cell => cell.value == 2026);
-            return $"{x + offset.dx},{y + offset.dy}";
-        }
-    }
-
-    private int[,] Rotate(int[,] grid)
-    {
-        var side = grid.GetLength(0);
-        var result = new int[side, side];
-        for (var x = 0; x < side; x++)
-            for (var y = 0; y < side; y++)
-                result[y, side - x - 1] = grid[x, y];
-        return result;
-    }
-
-    private static readonly (int id, int x, int y)[] Anchors = [(1, 47, 30), (2, 29, 59), (3, 56, 35)];
-
-    /// <summary>
-    ///     The puzzle's coordinates need not start at 0,0. Anchor light 1 to its coordinates and check
-    ///     that lights 2 and 3 then land on theirs. The offset maps array indices to puzzle coordinates.
-    /// </summary>
-    private static bool TryGetOffset(int[,] grid, out (int dx, int dy) offset)
-    {
+        // One scan finds every node we care about; from here on only these points get transformed.
+        var (id, pos) = Anchors[0];
         var positions = grid.WithXY()
-            .Where(cell => Anchors.Any(a => a.id == cell.value))
-            .ToDictionary(cell => cell.value, cell => (cell.x, cell.y));
+            .Where(cell => cell.value == TargetId || Anchors.Any(a => a.id == cell.value))
+            .ToDictionary(cell => cell.value, cell => new Point(cell.x, cell.y));
 
-        var first = Anchors[0];
-        offset = (first.x - positions[first.id].x, first.y - positions[first.id].y);
-        var (dx, dy) = offset;
-        return Anchors.All(a => positions[a.id] == (a.x - dx, a.y - dy));
+        // Only differences between points are compared, so where the grid sits never matters.
+        var orientation = Orientations.Single(t => Anchors.All(a =>
+            t(positions[a.id]).Minus(t(positions[id])) == a.pos.Minus(pos)));
+
+        var target = pos + (Size)orientation(positions[TargetId]).Minus(orientation(positions[id]));
+        return $"{target.X},{target.Y}";
+    }
+
+    private const int TargetId = 2026;
+    private static readonly (int id, Point pos)[] Anchors = [(1, new(47, 30)), (2, new(29, 59)), (3, new(56, 35))];
+
+    /// <summary>The 8 symmetries of a square: the four rotations of the grid as built, then of its mirror image.</summary>
+    private static readonly Func<Point, Point>[] Orientations =
+        [.. FourRotations(p => p), .. FourRotations(p => p.FlipX())];
+
+    private static IEnumerable<Func<Point, Point>> FourRotations(Func<Point, Point> start)
+    {
+        return Enumerable.Range(0, 4).Select(finalTransformFactory);
+
+        Func<Point, Point> finalTransformFactory(int turns)
+            => p => start(p).TurnQuarterClockwise(turns);
     }
 
     /// <summary>
-    ///     Lays the square graph out as grid[x, y], with <paramref name="corner"/> at (0,0),
-    ///     <paramref name="xNeighbor"/> at (1,0) and <paramref name="yNeighbor"/> at (0,1).
+    ///     Lays the square graph out as grid[x, y], with the first corner at (0,0)
+    ///     and its two neighbors at (1,0) and (0,1).
     /// </summary>
-    private int[,] BuildGrid(int corner, int xNeighbor, int yNeighbor)
+    private int[,] BuildGrid()
     {
         var n = (int)Math.Round(Math.Sqrt(adj.Count));
         if (n * n != adj.Count)
             throw new InvalidOperationException($"{adj.Count} nodes do not form a square.");
+
+        var corner = corners[0];
+        var (xNeighbor, yNeighbor) = adj[corner].ToTuple2();
 
         var grid = new int[n, n];
         grid[0, 0] = corner;
