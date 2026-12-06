@@ -63,7 +63,7 @@ public static class LinqHelpers
     {
         var index = 0;
         foreach (var item in source)
-            if(index++ != omitIndex)
+            if (index++ != omitIndex)
                 yield return item;
     }
 
@@ -91,7 +91,23 @@ public static class LinqHelpers
         if (dict.TryGetValue(key, out var list))
             list.Add(value);
         else
-            dict[key] = new List<TValue> { value };
+            dict[key] = [value];
+    }
+
+    [SuppressMessage("Design", "CA1062:Validate arguments of public methods")]
+    public static void AddToSet<TKey, TValue>(this IDictionary<TKey, HashSet<TValue>> dict, TKey key, TValue value) where TKey : notnull
+    {
+        if (dict.TryGetValue(key, out var set))
+            set.Add(value);
+        else
+            dict[key] = [value];
+    }
+
+    [SuppressMessage("Design", "CA1062:Validate arguments of public methods")]
+    public static void AddRange<T>(this ISet<T> set, IEnumerable<T> items)
+    {
+        foreach (var item in items)
+            set.Add(item);
     }
 
     [SuppressMessage("Design", "CA1062:Validate arguments of public methods")]
@@ -162,7 +178,7 @@ public static class LinqHelpers
     {
         return Math.Abs(a * b) / GreatestCommonDivisor(a, b);
     }
-    
+
     public static long GreatestCommonDivisor(this IEnumerable<long> source)
     {
         return source.Aggregate(GreatestCommonDivisor);
@@ -171,7 +187,7 @@ public static class LinqHelpers
     {
         return b == 0 ? a : GreatestCommonDivisor(b, a % b);
     }
-    
+
     public static int Modulo(this int x, int ringSize)
     {
         var rem = x % ringSize;
@@ -262,7 +278,7 @@ public static class LinqHelpers
         return true;
     }
 
-    public static int Count<T>(this IEnumerable<T> source, T value) where T: notnull
+    public static int Count<T>(this IEnumerable<T> source, T value) where T : notnull
         => source.Count(it => value.Equals(it));
 
     public static IEnumerable<T> WhereNotNull<T>(this IEnumerable<T?> source) where T : class
@@ -496,6 +512,14 @@ public static class LinqHelpers
     public static IEnumerable<(int x, int y, T value)> WithXY<T>(this IEnumerable<IEnumerable<T>> sequence)
         => sequence.SelectMany((line, y) => line.Select((item, x) => (x, y, item)));
 
+    /// <summary>Enumerates every cell of an array indexed as array[x, y].</summary>
+    public static IEnumerable<(int x, int y, T value)> WithXY<T>(this T[,] array)
+    {
+        for (var x = 0; x < array.GetLength(0); x++)
+            for (var y = 0; y < array.GetLength(1); y++)
+                yield return (x, y, array[x, y]);
+    }
+
     public static IEnumerable<TResult> Select2D<T, TResult>(this IEnumerable<IEnumerable<T>> sequence, Func<int, int, T, TResult> selector)
         => sequence.SelectMany((line, y) => line.Select((item, x) => selector(x, y, item)));
 
@@ -547,7 +571,7 @@ public static class LinqHelpers
 
     public static IEnumerable<TRes> Select2<T1, T2, TRes>(
         this IEnumerable<(T1, T2)> source,
-        Func<T1, T2, TRes> selector) 
+        Func<T1, T2, TRes> selector)
         => source.Select(it => selector(it.Item1, it.Item2));
 
     public static string AsString(this Range r)
@@ -664,14 +688,14 @@ public static class LinqHelpers
         }
     }
 
-    public static int IndexOf<T>(this ReadOnlySpan<T> source, T value, int start) where T:IEquatable<T>
+    public static int IndexOf<T>(this ReadOnlySpan<T> source, T value, int start) where T : IEquatable<T>
     {
         var idx = source[start..].IndexOf(value);
         return idx == -1 ? idx : idx + start;
     }
 
     public static IEnumerable<TResult> Select<T1, T2, TResult>(
-        this IEnumerable<ValueTuple<T1, T2>> source, 
+        this IEnumerable<ValueTuple<T1, T2>> source,
         Func<T1, T2, TResult> selector)
     {
         return source.Select(t => selector(t.Item1, t.Item2));
@@ -686,16 +710,16 @@ public static class LinqHelpers
         foreach (var elem in source)
             yield return aggregate = aggregator(aggregate, elem);
     }
-    
+
     public static IEnumerable<TResult> ZipMany<T, TResult>(this IEnumerable<T>[] sequences, Func<T[], TResult> resultSelector)
     {
         var enumerators = sequences.Select(s => s.GetEnumerator()).ToArray();
         var items = new T[enumerators.Length];
-        while(enumerators.All(e => e.MoveNext()))
+        while (enumerators.All(e => e.MoveNext()))
             yield return resultSelector(enumerators.Select(e => e.Current).ToArray());
     }
-    
-    public static int DigitCount(this long n) 
+
+    public static int DigitCount(this long n)
         => n switch
         {
             < 10L => 1,
@@ -718,7 +742,7 @@ public static class LinqHelpers
             < 1000000000000000000L => 18,
             _ => 19
         };
-    
+
     public static string Reverse(this string s) => string.Create(s.Length, s, static (span, str) =>
     {
         for (var i = 0; i < str.Length; i++)
