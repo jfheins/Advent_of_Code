@@ -701,6 +701,11 @@ public static class LinqHelpers
         return source.Select(t => selector(t.Item1, t.Item2));
     }
 
+    /// <summary>
+    ///     Yields the accumulator after each element: exactly as many results as <paramref name="source"/>
+    ///     has elements, without the seed. [1, 2, 3].RunningFold(10, +) yields 11, 13, 16.
+    ///     Use <see cref="RunningFoldWithSeed{T, TResult}"/> to get the seed as well.
+    /// </summary>
     public static IEnumerable<TResult> RunningFold<T, TResult>(
         this IEnumerable<T> source,
         TResult seed,
@@ -709,6 +714,21 @@ public static class LinqHelpers
         var aggregate = seed;
         foreach (var elem in source)
             yield return aggregate = aggregator(aggregate, elem);
+    }
+
+    /// <summary>
+    ///     Like <see cref="RunningFold{T, TResult}"/>, but yields the seed first, so the result has one more
+    ///     element than <paramref name="source"/>. [1, 2, 3].RunningFoldWithSeed(10, +) yields 10, 11, 13, 16.
+    ///     Same as Kotlin's runningFold or F#'s Seq.scan.
+    /// </summary>
+    public static IEnumerable<TResult> RunningFoldWithSeed<T, TResult>(
+        this IEnumerable<T> source,
+        TResult seed,
+        Func<TResult, T, TResult> aggregator)
+    {
+        yield return seed;
+        foreach (var aggregate in source.RunningFold(seed, aggregator))
+            yield return aggregate;
     }
 
     public static IEnumerable<TResult> ZipMany<T, TResult>(this IEnumerable<T>[] sequences, Func<T[], TResult> resultSelector)

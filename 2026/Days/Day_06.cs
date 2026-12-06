@@ -15,7 +15,7 @@ public sealed class Day_06 : BaseDay
         foreach (var l in File.ReadAllLines(InputFilePath))
         {
             var nodes = l.ParseNNInts();
-            adj.AddOrModifyAction(nodes[0], () => [.. nodes[1..]], l => l.AddRange(nodes[1..]));
+            adj.AddOrModifyAction(nodes[0], () => nodes[1..].ToHashSet(), l => l.AddRange(nodes[1..]));
             foreach (var n in nodes.Skip(1))
             {
                 adj.AddToSet(n, nodes[0]);
@@ -72,46 +72,37 @@ public sealed class Day_06 : BaseDay
     }
 
     /// <summary>
-    ///     Lays the square graph out as grid[x, y], with the first corner at (0,0)
-    ///     and its two neighbors at (1,0) and (0,1).
+    ///     Lays the square graph out row by row as grid[y][x]. Row 0 runs from the first corner
+    ///     along one of its neighbors; each further row is derived from the two rows before it.
     /// </summary>
-    private int[,] BuildGrid()
+    private int[][] BuildGrid()
     {
         var n = (int)Math.Round(Math.Sqrt(adj.Count));
         if (n * n != adj.Count)
             throw new InvalidOperationException($"{adj.Count} nodes do not form a square.");
 
+        // Cells along the top border and rows down the grid follow the same pattern:
+        // each one comes from the one before it, excluding the one before that.
         var corner = corners[0];
-        var (xNeighbor, yNeighbor) = adj[corner].ToTuple2();
 
-        var grid = new int[n, n];
-        grid[0, 0] = corner;
-        WalkBorder(xNeighbor, (i, node) => grid[i, 0] = node);
-        WalkBorder(yNeighbor, (i, node) => grid[0, i] = node);
+        // Along the border, step to the neighbor that is not where we came from and is not an inner node
+        // (inner nodes have 4 neighbors). Coming "from" the corner's other neighbor picks the direction.
+        var firstRow = Walk(adj[corner].Last(), corner, (cur, prev) => adj[cur].Single(nb => nb != prev && adj[nb].Count < 4)).ToArray();
 
-        // Every inner cell is the one common neighbor of its left and upper cell besides their diagonal.
-        for (var x = 1; x < n; x++)
-            for (var y = 1; y < n; y++)
-            {
-                var diagonal = grid[x - 1, y - 1];
-                grid[x, y] = adj[grid[x - 1, y]].Intersect(adj[grid[x, y - 1]]).Single(c => c != diagonal);
-            }
+        return Walk([], firstRow, NextRow).ToArray();
 
-        return grid;
+        // Yields start and the n - 1 values after it, each computed from the previous two.
+        IEnumerable<T> Walk<T>(T before, T start, Func<T, T, T> step)
+            => Enumerable.Range(1, n - 1)
+                .RunningFoldWithSeed((prev: before, cur: start), (s, _) => (s.cur, step(s.cur, s.prev)))
+                .Select(s => s.cur);
 
-        // Follows the border away from the corner: each step goes to the neighbor that is
-        // not where we came from and is not an inner node (inner nodes have 4 neighbors).
-        void WalkBorder(int first, Action<int, int> set)
+        // A node's neighbors sit left and right of it, above it and below it.
+        // Removing the ones in its own row and the row above leaves exactly the one below.
+        int[] NextRow(int[] currentRow, int[] above)
         {
-            var (prev, cur) = (corner, first);
-            for (var i = 1; ; i++)
-            {
-                set(i, cur);
-                if (i == n - 1)
-                    break;
-                var next = adj[cur].Single(nb => nb != prev && adj[nb].Count < 4);
-                (prev, cur) = (cur, next);
-            }
+            var known = currentRow.Concat(above).ToHashSet();
+            return currentRow.SelectArray(node => adj[node].Single(nb => !known.Contains(nb)));
         }
     }
 }
