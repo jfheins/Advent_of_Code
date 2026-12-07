@@ -29,7 +29,7 @@ public sealed class Day_07 : BaseDay
         };
 
     private static double[] Coordinates(string pair) =>
-        Array.ConvertAll(pair.Split(','), s => double.Parse(s, CultureInfo.InvariantCulture));
+        pair.Split(',', 2).SelectArray(s => double.Parse(s, CultureInfo.InvariantCulture));
 
     public override ValueTask<string> Solve_1()
     {
