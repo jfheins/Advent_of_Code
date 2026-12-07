@@ -42,7 +42,7 @@ public sealed record LinearSolution(
 /// Intermediate values are minors of [A | b], which lets us pick the smallest integer type that cannot overflow:
 /// long, Int128, or BigInteger.
 /// </summary>
-public static class LinearSystem
+public static partial class LinearSystem
 {
     /// <summary>
     /// Solves A·x = b exactly. Rows of <paramref name="a"/> are equations, columns are unknowns.

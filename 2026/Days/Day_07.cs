@@ -1,59 +1,44 @@
-using System.Drawing;
 using Core;
 
 namespace AoC_2026.Days;
 
 public sealed class Day_07 : BaseDay
 {
-    private readonly Dictionary<string, object> _locations;
+    private readonly IReadOnlyDictionary<string, double> _x;
+    private readonly IReadOnlyDictionary<string, double> _y;
 
     public Day_07()
     {
-        var input = File.ReadAllLines(InputFilePath);
-        _locations = input.Select(ParseLine).DistinctBy(kvp => kvp.Key).ToDictionary();
+        var equations = File.ReadAllLines(InputFilePath).Select(ParseLine).ToList();
+        _x = LinearSystem.SolveSparse(equations.Select(e => (e.Coeffs, e.RhsX))).Determined;
+        _y = LinearSystem.SolveSparse(equations.Select(e => (e.Coeffs, e.RhsY))).Determined;
     }
 
-    private KeyValuePair<string, object> ParseLine(string x)
+    private static (IReadOnlyDictionary<string, double> Coeffs, double RhsX, double RhsY) ParseLine(string line)
     {
-        var name = x.Split(" ", 2)[0];
+        var name = line.Split(" ", 2)[0];
 
-        if (x.Contains("is at"))
-            return new(name, new AbsoluteLocation(x.ParseInts().ToPoint()));
-        if (x.Contains(" from "))
-            return new(name, new RelativeLocation(x.ParseInts().ToSize(), x.Split(" from ")[1]));
-
-        var parts = x.Split([" between ", " and "], 3, StringSplitOptions.TrimEntries);
-        return new(name, new MidwayLocation(parts[1], parts[2]));
-    }
-
-    public override async ValueTask<string> Solve_1()
-    {
-        var absCache = new Dictionary<string, Point>();
-
-        var shovel = Resolve("SHOVEL");
-
-        return $"{shovel.X},{shovel.Y}";
-
-        Point Resolve(string v)
+        if (line.Contains("is at"))
         {
-            return absCache.GetOrAdd(v, val => _locations[val] switch
-            {
-                AbsoluteLocation a => a.Pos,
-                RelativeLocation r => Resolve(r.Reference) + r.Delta,
-                MidwayLocation m => Midway(Resolve(m.A), Resolve(m.B)),
-                _ => throw new Exception("Unknown location " + val)
-            });
+            var pos = line.ParseInts().ToPoint();
+            return (new Dictionary<string, double> { [name] = 1 }, pos.X, pos.Y);
         }
+
+        if (line.Contains(" from "))
+        {
+            var delta = line.ParseInts().ToSize();
+            var reference = line.Split(" from ")[1];
+            return (new Dictionary<string, double> { [name] = 1, [reference] = -1 }, delta.Width, delta.Height);
+        }
+
+        var parts = line.Split([" between ", " and "], 3, StringSplitOptions.TrimEntries);
+        var coeffs = new Dictionary<string, double> { [name] = 2 };
+        coeffs[parts[1]] = coeffs.GetValueOrDefault(parts[1]) - 1;
+        coeffs[parts[2]] = coeffs.GetValueOrDefault(parts[2]) - 1;
+        return (coeffs, 0, 0);
     }
 
-    private static Point Midway(Point a, Point b) => new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+    public override async ValueTask<string> Solve_1() => $"{_x["SHOVEL"]},{_y["SHOVEL"]}";
 
-    public override async ValueTask<string> Solve_2()
-    {
-        return "-";
-    }
-
-    private record AbsoluteLocation(Point Pos);
-    private record RelativeLocation(Size Delta, string Reference);
-    private record MidwayLocation(string A, string B);
+    public override async ValueTask<string> Solve_2() => $"{_x["X"]},{_y["X"]}";
 }

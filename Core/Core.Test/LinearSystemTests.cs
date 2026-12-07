@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
@@ -167,6 +168,72 @@ namespace Core.Test
         {
             _ = Assert.ThrowsExactly<ArgumentException>(() => LinearSystem.Solve(new long[,] { { 1, 2 } }, [1, 2]));
             _ = Assert.ThrowsExactly<ArgumentException>(() => LinearSystem.Solve(new long[1, 0], [1]));
+        }
+
+        [TestMethod]
+        public void SolveSparseSolvesUniqueSystem()
+        {
+            // 2a + b = 5, a - b = 1  →  a = 2, b = 1
+            var result = LinearSystem.SolveSparse<string>(
+            [
+                (new Dictionary<string, double> { ["a"] = 2, ["b"] = 1 }, 5),
+                (new Dictionary<string, double> { ["a"] = 1, ["b"] = -1 }, 1),
+            ]);
+
+            Assert.AreEqual(LinearSolutionStatus.Unique, result.Status);
+            Assert.AreEqual(2, result.Rank);
+            Assert.AreEqual(2, result.Determined["a"]);
+            Assert.AreEqual(1, result.Determined["b"]);
+        }
+
+        [TestMethod]
+        public void SolveSparseExtractsDeterminedVariablesFromUnderdeterminedSystem()
+        {
+            // 2m - q - c = 0, 2m - q - f = 0, f = 10  →  c = 10 even though m and q are free
+            var result = LinearSystem.SolveSparse<string>(
+            [
+                (new Dictionary<string, double> { ["m"] = 2, ["q"] = -1, ["c"] = -1 }, 0),
+                (new Dictionary<string, double> { ["m"] = 2, ["q"] = -1, ["f"] = -1 }, 0),
+                (new Dictionary<string, double> { ["f"] = 1 }, 10),
+            ]);
+
+            Assert.AreEqual(LinearSolutionStatus.Underdetermined, result.Status);
+            Assert.AreEqual(3, result.Rank);
+            Assert.AreEqual(10, result.Determined["c"]);
+            Assert.AreEqual(10, result.Determined["f"]);
+            Assert.DoesNotContain("m", result.Determined.Keys);
+            Assert.DoesNotContain("q", result.Determined.Keys);
+        }
+
+        [TestMethod]
+        public void SolveSparseDetectsInconsistentSystem()
+        {
+            var result = LinearSystem.SolveSparse<string>(
+            [
+                (new Dictionary<string, double> { ["x"] = 1, ["y"] = 1 }, 1),
+                (new Dictionary<string, double> { ["x"] = 2, ["y"] = 2 }, 3),
+            ]);
+
+            Assert.AreEqual(LinearSolutionStatus.Inconsistent, result.Status);
+            Assert.IsEmpty(result.Determined);
+        }
+
+        [TestMethod]
+        public void SolveSparseReportsFractionalSolution()
+        {
+            var result = LinearSystem.SolveSparse<string>(
+            [
+                (new Dictionary<string, double> { ["x"] = 2 }, 1),
+            ]);
+
+            Assert.AreEqual(LinearSolutionStatus.UniqueNonInteger, result.Status);
+            Assert.AreEqual(0.5, result.Determined["x"], 1e-9);
+        }
+
+        [TestMethod]
+        public void SolveSparseRejectsEmptyUnknowns()
+        {
+            _ = Assert.ThrowsExactly<ArgumentException>(() => LinearSystem.SolveSparse<string>([]));
         }
     }
 }
