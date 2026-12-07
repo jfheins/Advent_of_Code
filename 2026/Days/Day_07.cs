@@ -5,14 +5,15 @@ namespace AoC_2026.Days;
 
 public sealed class Day_07 : BaseDay
 {
-    private readonly IReadOnlyDictionary<string, double> _x;
-    private readonly IReadOnlyDictionary<string, double> _y;
+    private readonly (IEnumerable<(string, double)> Terms, double[] Rhs)[] _equations;
+    private (IReadOnlyDictionary<string, double> X, IReadOnlyDictionary<string, double> Y)? _coords;
 
     public Day_07()
     {
-        var solutions = LinearSystem.SolveSparse(File.ReadLines(InputFilePath).Select(ParseLine));
-        (_x, _y) = (solutions[0].Determined, solutions[1].Determined);
+        _equations = File.ReadLines(InputFilePath).Select(ParseLine).ToArray();
     }
+
+    public override void Clear() => _coords = null;
 
     // "A is at x,y" → A = (x,y);  "A is dx,dy from B" → A − B = (dx,dy);  "A is between B and C" → 2A − B − C = 0
     private static (IEnumerable<(string, double)> Terms, double[] Rhs) ParseLine(string line) =>
@@ -30,7 +31,16 @@ public sealed class Day_07 : BaseDay
     private static double[] Coordinates(string pair) =>
         Array.ConvertAll(pair.Split(','), s => double.Parse(s, CultureInfo.InvariantCulture));
 
-    public override async ValueTask<string> Solve_1() => $"{_x["SHOVEL"]},{_y["SHOVEL"]}";
+    public override ValueTask<string> Solve_1()
+    {
+        var solutions = LinearSystem.SolveSparse(_equations);
+        _coords = (solutions[0].Determined, solutions[1].Determined);
+        return ValueTask.FromResult($"{_coords.Value.X["SHOVEL"]},{_coords.Value.Y["SHOVEL"]}");
+    }
 
-    public override async ValueTask<string> Solve_2() => $"{_x["X"]},{_y["X"]}";
+    public override ValueTask<string> Solve_2()
+    {
+        var (x, y) = _coords ?? throw new InvalidOperationException("Solve_1 must run before Solve_2.");
+        return ValueTask.FromResult($"{x["X"]},{y["X"]}");
+    }
 }
