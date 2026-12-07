@@ -1,3 +1,4 @@
+using System.Globalization;
 using Core;
 
 namespace AoC_2026.Days;
@@ -9,34 +10,25 @@ public sealed class Day_07 : BaseDay
 
     public Day_07()
     {
-        var equations = File.ReadAllLines(InputFilePath).Select(ParseLine).ToList();
-        _x = LinearSystem.SolveSparse(equations.Select(e => (e.Coeffs, e.RhsX))).Determined;
-        _y = LinearSystem.SolveSparse(equations.Select(e => (e.Coeffs, e.RhsY))).Determined;
+        var solutions = LinearSystem.SolveSparse(File.ReadLines(InputFilePath).Select(ParseLine));
+        (_x, _y) = (solutions[0].Determined, solutions[1].Determined);
     }
 
-    private static (IReadOnlyDictionary<string, double> Coeffs, double RhsX, double RhsY) ParseLine(string line)
-    {
-        var name = line.Split(" ", 2)[0];
-
-        if (line.Contains("is at"))
+    // "A is at x,y" → A = (x,y);  "A is dx,dy from B" → A − B = (dx,dy);  "A is between B and C" → 2A − B − C = 0
+    private static (IEnumerable<(string, double)> Terms, double[] Rhs) ParseLine(string line) =>
+        line.Split(' ') switch
         {
-            var pos = line.ParseInts().ToPoint();
-            return (new Dictionary<string, double> { [name] = 1 }, pos.X, pos.Y);
-        }
+            [var name, "is", "at", var coords] =>
+                ([(name, 1)], Coordinates(coords)),
+            [var name, "is", var delta, "from", var reference] =>
+                ([(name, 1), (reference, -1)], Coordinates(delta)),
+            [var name, "is", "between", var a, "and", var b] =>
+                ([(name, 2), (a, -1), (b, -1)], [0, 0]),
+            _ => throw new FormatException($"Unexpected line: {line}"),
+        };
 
-        if (line.Contains(" from "))
-        {
-            var delta = line.ParseInts().ToSize();
-            var reference = line.Split(" from ")[1];
-            return (new Dictionary<string, double> { [name] = 1, [reference] = -1 }, delta.Width, delta.Height);
-        }
-
-        var parts = line.Split([" between ", " and "], 3, StringSplitOptions.TrimEntries);
-        var coeffs = new Dictionary<string, double> { [name] = 2 };
-        coeffs[parts[1]] = coeffs.GetValueOrDefault(parts[1]) - 1;
-        coeffs[parts[2]] = coeffs.GetValueOrDefault(parts[2]) - 1;
-        return (coeffs, 0, 0);
-    }
+    private static double[] Coordinates(string pair) =>
+        Array.ConvertAll(pair.Split(','), s => double.Parse(s, CultureInfo.InvariantCulture));
 
     public override async ValueTask<string> Solve_1() => $"{_x["SHOVEL"]},{_y["SHOVEL"]}";
 

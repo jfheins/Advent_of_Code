@@ -1,6 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
@@ -176,11 +175,12 @@ namespace Core.Test
             // 2a + b = 5, a - b = 1  →  a = 2, b = 1
             var result = LinearSystem.SolveSparse<string>(
             [
-                (new Dictionary<string, double> { ["a"] = 2, ["b"] = 1 }, 5),
-                (new Dictionary<string, double> { ["a"] = 1, ["b"] = -1 }, 1),
+                ([("a", 2), ("b", 1)], 5),
+                ([("a", 1), ("b", -1)], 1),
             ]);
 
             Assert.AreEqual(LinearSolutionStatus.Unique, result.Status);
+            Assert.IsTrue(result.IsUniqueInteger);
             Assert.AreEqual(2, result.Rank);
             Assert.AreEqual(2, result.Determined["a"]);
             Assert.AreEqual(1, result.Determined["b"]);
@@ -192,9 +192,9 @@ namespace Core.Test
             // 2m - q - c = 0, 2m - q - f = 0, f = 10  →  c = 10 even though m and q are free
             var result = LinearSystem.SolveSparse<string>(
             [
-                (new Dictionary<string, double> { ["m"] = 2, ["q"] = -1, ["c"] = -1 }, 0),
-                (new Dictionary<string, double> { ["m"] = 2, ["q"] = -1, ["f"] = -1 }, 0),
-                (new Dictionary<string, double> { ["f"] = 1 }, 10),
+                ([("m", 2), ("q", -1), ("c", -1)], 0),
+                ([("m", 2), ("q", -1), ("f", -1)], 0),
+                ([("f", 1)], 10),
             ]);
 
             Assert.AreEqual(LinearSolutionStatus.Underdetermined, result.Status);
@@ -210,8 +210,8 @@ namespace Core.Test
         {
             var result = LinearSystem.SolveSparse<string>(
             [
-                (new Dictionary<string, double> { ["x"] = 1, ["y"] = 1 }, 1),
-                (new Dictionary<string, double> { ["x"] = 2, ["y"] = 2 }, 3),
+                ([("x", 1), ("y", 1)], 1),
+                ([("x", 2), ("y", 2)], 3),
             ]);
 
             Assert.AreEqual(LinearSolutionStatus.Inconsistent, result.Status);
@@ -223,17 +223,64 @@ namespace Core.Test
         {
             var result = LinearSystem.SolveSparse<string>(
             [
-                (new Dictionary<string, double> { ["x"] = 2 }, 1),
+                ([("x", 2)], 1),
             ]);
 
             Assert.AreEqual(LinearSolutionStatus.UniqueNonInteger, result.Status);
+            Assert.IsFalse(result.IsUniqueInteger);
             Assert.AreEqual(0.5, result.Determined["x"], 1e-9);
         }
 
         [TestMethod]
         public void SolveSparseRejectsEmptyUnknowns()
         {
-            _ = Assert.ThrowsExactly<ArgumentException>(() => LinearSystem.SolveSparse<string>([]));
+            _ = Assert.ThrowsExactly<ArgumentException>(() => LinearSystem.SolveSparse<string>(
+            [
+                ([("x", 0)], 1),
+            ]));
+        }
+
+        [TestMethod]
+        public void SolveSparseSumsRepeatedVariables()
+        {
+            // a is between a and b  →  2a − a − b = 0, with b = 4
+            var result = LinearSystem.SolveSparse<string>(
+            [
+                ([("a", 2), ("a", -1), ("b", -1)], 0),
+                ([("b", 1)], 4),
+            ]);
+
+            Assert.AreEqual(LinearSolutionStatus.Unique, result.Status);
+            Assert.AreEqual(4, result.Determined["a"]);
+        }
+
+        [TestMethod]
+        public void SolveSparseSolvesEachRightHandSideIndependently()
+        {
+            // x + y = (3 | 1), x − y = (1 | 1), 2x + 2y = (6 | 5): the second column is inconsistent
+            var results = LinearSystem.SolveSparse<string>(
+            [
+                ([("x", 1), ("y", 1)], [3, 1]),
+                ([("x", 1), ("y", -1)], [1, 1]),
+                ([("x", 2), ("y", 2)], [6, 5]),
+            ]);
+
+            Assert.HasCount(2, results);
+            Assert.AreEqual(LinearSolutionStatus.Unique, results[0].Status);
+            Assert.AreEqual(2, results[0].Determined["x"]);
+            Assert.AreEqual(1, results[0].Determined["y"]);
+            Assert.AreEqual(LinearSolutionStatus.Inconsistent, results[1].Status);
+            Assert.AreEqual(2, results[1].Rank);
+        }
+
+        [TestMethod]
+        public void SolveSparseRejectsMismatchedRightHandSides()
+        {
+            _ = Assert.ThrowsExactly<ArgumentException>(() => LinearSystem.SolveSparse<string>(
+            [
+                ([("x", 1)], [1, 2]),
+                ([("y", 1)], [1]),
+            ]));
         }
     }
 }
