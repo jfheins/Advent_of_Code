@@ -25,13 +25,13 @@ public sealed class Day_08 : BaseDay
 
     public override ValueTask<string> Solve_2()
     {
-        var firstIndex = _passwordStart + Part2Shift - 1; // puzzle is 1-based, we are 0-based
+        var firstPosition = _passwordStart + Part2Shift; // 1-based
 
         var password = new char[_passwordLength];
         for (var i = 0; i < password.Length; i++)
-            password[i] = GetLetterAt(_seed, firstIndex + i);
+            password[i] = GetLetterAt(_seed, firstPosition + i);
 
-        return ValueTask.FromResult(new string(password));
+        return new(new string(password));
     }
 
     /// <summary>
@@ -65,38 +65,29 @@ public sealed class Day_08 : BaseDay
         return text.Slice(firstIndex, passwordLength).ToString();
     }
 
-    /// <summary>
-    /// Returns the letter at a 0-based index of the (conceptually infinite) extended string.
-    /// Recurses back to the position the letter was copied from, until it lands in the seed.
-    /// </summary>
-    private static char GetLetterAt(string seed, long index)
+    /// <summary>Returns the letter at a 1-based position of the extended string.</summary>
+    private static char GetLetterAt(string seed, long position)
     {
-        if (index < seed.Length)
-            return seed[(int)index];
+        if (position <= seed.Length)
+            return seed[(int)position - 1]; // 0-based indexing
 
-        // Letters appended by steps 1, 2, 3, ... form blocks of length 1, 2, 3, ...
-        // Use zero-based stepIndex = step - 1, so the block has stepIndex + 1 letters
-        // and starts stepIndex * (stepIndex + 1) / 2 letters after the seed.
-        var offset = index - seed.Length;
-        var stepIndex = FindStepIndex(offset);
-        var posInBlock = offset - stepIndex * (stepIndex + 1) / 2; // 0..stepIndex
+        // Step n appends n letters, so steps 1..n-1 contribute n(n-1)/2 letters.
+        var offset = position - seed.Length;                  // 1-based within the appended text
+        var step = FindStep(offset);
+        var posInBlock = offset - step * (step - 1) / 2;      // 1..step
 
-        // The block is the reversed slice [stepIndex .. 2 * stepIndex] of the string,
-        // so position j in the block was copied from 2 * stepIndex - j.
-        return GetLetterAt(seed, 2 * stepIndex - posInBlock);
+        // Step n copies positions n .. 2n-1, reversed, so block position q came from 2n - q.
+        return GetLetterAt(seed, 2 * step - posInBlock);
     }
 
-    /// <summary>
-    /// Largest k with k * (k + 1) / 2 &lt;= offset, i.e. the (zero-based) step whose block contains offset.
-    /// </summary>
-    private static long FindStepIndex(long offset)
+    /// <summary>Smallest n with n(n+1)/2 >= offset, i.e. the step that appended this letter.</summary>
+    private static long FindStep(long offset)
     {
-        var k = (long)((Math.Sqrt(8.0 * offset + 1) - 1) / 2);
+        var n = (long)Math.Ceiling((Math.Sqrt(8.0 * offset + 1) - 1) / 2);
 
-        // Fix up any floating-point error from the sqrt estimate.
-        while (k * (k + 1) / 2 > offset) k--;
-        while ((k + 1) * (k + 2) / 2 <= offset) k++;
+        while (n * (n - 1) / 2 >= offset) n--;
+        while (n * (n + 1) / 2 < offset) n++;
 
-        return k;
+        return n;
     }
 }
