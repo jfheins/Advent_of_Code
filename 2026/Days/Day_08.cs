@@ -4,81 +4,99 @@ namespace AoC_2026.Days;
 
 public sealed class Day_08 : BaseDay
 {
-    private readonly string[] _input;
+    private const long Part2Shift = 100_000_000_000_000L;
+
+    private readonly string _seed;
+    private readonly long _passwordStart;   // 1-based, as given in the puzzle
+    private readonly int _passwordLength;
 
     public Day_08()
     {
-        _input = File.ReadAllLines(InputFilePath);
+        var lines = File.ReadAllLines(InputFilePath);
+        _seed = LastToken(lines[0]);
+        _passwordStart = long.Parse(LastToken(lines[1]));
+        _passwordLength = int.Parse(LastToken(lines[2]));
     }
 
-    public override async ValueTask<string> Solve_1()
-    {
-        var seed = _input[0].Split(' ')[1];
-        var pwdstart = int.Parse(_input[1].Split(' ')[2]);
-        var pwdlength = int.Parse(_input[2].Split(' ')[2]);
-        // var seed = "abcde";
-        // var pwdstart = 60;
-        // var pwdlength = 8;
+    private static string LastToken(string line) => line.Split(' ')[^1];
 
-        return FindPasswordSlow(seed, pwdstart, pwdlength);
+    public override ValueTask<string> Solve_1()
+        => ValueTask.FromResult(ExtendAndRead(_seed, (int)_passwordStart, _passwordLength));
+
+    public override ValueTask<string> Solve_2()
+    {
+        var firstIndex = _passwordStart + Part2Shift - 1; // puzzle is 1-based, we are 0-based
+
+        var password = new char[_passwordLength];
+        for (var i = 0; i < password.Length; i++)
+            password[i] = GetLetterAt(_seed, firstIndex + i);
+
+        return ValueTask.FromResult(new string(password));
     }
 
-    private static string FindPasswordSlow(string seed, int pwdstart, int pwdlength)
+    /// <summary>
+    /// Runs the string extension algorithm until the password is covered.
+    /// Step N copies the N letters starting at the Nth letter (1-based),
+    /// reversed, to the end of the string.
+    /// </summary>
+    private static string ExtendAndRead(string seed, int passwordStart, int passwordLength)
     {
-        Span<char> phrase = new char[2 * pwdstart + pwdlength];
-        seed.CopyTo(phrase);
+        var firstIndex = passwordStart - 1;
+        var endIndex = firstIndex + passwordLength; // exclusive
 
-        var n = 1;
-        for (var i = seed.Length; (i + n) < phrase.Length; i += n, n++)
+        // Step n appends n letters, so find how many steps are needed and the length.
+        var steps = 0;
+        var totalLength = seed.Length;
+        while (totalLength < endIndex)
+            totalLength += ++steps;
+
+        Span<char> text = new char[totalLength];
+        seed.CopyTo(text);
+
+        var length = seed.Length;
+        for (var step = 1; step <= steps; step++)
         {
-            var src = phrase.Slice(n - 1, n);
-            var dest = phrase.Slice(i, n);
-            src.CopyTo(dest);
+            var dest = text.Slice(length, step);
+            text.Slice(step - 1, step).CopyTo(dest);
             dest.Reverse();
-
-            if (i + n >= pwdstart + pwdlength)
-                break;
+            length += step;
         }
 
-        return phrase.Slice(pwdstart - 1, pwdlength).ToString();
+        return text.Slice(firstIndex, passwordLength).ToString();
     }
 
-    private static char FindPasswordChar(string seed, long index)
+    /// <summary>
+    /// Returns the letter at a 0-based index of the (conceptually infinite) extended string.
+    /// Recurses back to the position the letter was copied from, until it lands in the seed.
+    /// </summary>
+    private static char GetLetterAt(string seed, long index)
     {
         if (index < seed.Length)
             return seed[(int)index];
 
+        // Letters appended by steps 1, 2, 3, ... form blocks of length 1, 2, 3, ...
+        // Use zero-based stepIndex = step - 1, so the block has stepIndex + 1 letters
+        // and starts stepIndex * (stepIndex + 1) / 2 letters after the seed.
         var offset = index - seed.Length;
+        var stepIndex = FindStepIndex(offset);
+        var posInBlock = offset - stepIndex * (stepIndex + 1) / 2; // 0..stepIndex
 
-        // von section zu len: sum = n*(n+1)/2
-        // n = (sqrt(8S + 1) - 1) / 2                
+        // The block is the reversed slice [stepIndex .. 2 * stepIndex] of the string,
+        // so position j in the block was copied from 2 * stepIndex - j.
+        return GetLetterAt(seed, 2 * stepIndex - posInBlock);
+    }
 
-        // section k satisfies k(k+1)/2 <= offset < (k+1)(k+2)/2
+    /// <summary>
+    /// Largest k with k * (k + 1) / 2 &lt;= offset, i.e. the (zero-based) step whose block contains offset.
+    /// </summary>
+    private static long FindStepIndex(long offset)
+    {
         var k = (long)((Math.Sqrt(8.0 * offset + 1) - 1) / 2);
-        // correct possible floating-point error for large offsets
+
+        // Fix up any floating-point error from the sqrt estimate.
         while (k * (k + 1) / 2 > offset) k--;
         while ((k + 1) * (k + 2) / 2 <= offset) k++;
 
-        var startOfSection = k * (k + 1) / 2;
-        var j = offset - startOfSection;      // 0..k, position inside the block
-
-        // block is the reversed slice [k .. 2k], so position j came from 2k - j
-        return FindPasswordChar(seed, 2 * k - j);
-    }
-
-    public override async ValueTask<string> Solve_2()
-    {
-        var seed = _input[0].Split(' ')[1];
-        var pwdstart = int.Parse(_input[1].Split(' ')[2]);
-        var pwdlength = int.Parse(_input[2].Split(' ')[2]);
-        var offset = 100000000000000L;
-
-        var password = new char[pwdlength];
-        for (int i = 0; i < pwdlength; i++)
-        {
-            password[i] = FindPasswordChar(seed, offset + pwdstart - 1 + i);
-        }
-
-        return new string(password);
+        return k;
     }
 }
