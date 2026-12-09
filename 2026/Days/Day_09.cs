@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Numerics;
 using Core;
 using Spectre.Console;
 
@@ -26,19 +27,6 @@ public sealed class Day_09 : BaseDay
 
     public override async ValueTask<string> Solve_1()
     {
-
-        // if (g[g.TopLeft] == '.')
-        //     g[g.TopLeft] = 'F';
-
-        // if (g[g.TopRight] == '.')
-        //     g[g.TopRight] = '7';
-
-        // if (g[g.BottomLeft] == '.')
-        //     g[g.BottomLeft] = 'L';
-
-        // if (g[g.BottomRight] == '.')
-        //     g[g.BottomRight] = 'J';
-
         var placements = new List<(Point pos, char ch)>();
         do
         {
@@ -100,123 +88,232 @@ public sealed class Day_09 : BaseDay
             _ => throw new InvalidOperationException($"Unresolved tile '{tile}'")
         };
     }
-
     public override async ValueTask<string> Solve_2()
     {
-        var solved = Solve(_grid) ?? throw new InvalidOperationException("no solution");
+        var solved = LoopSolver.Solve(_grid) ?? throw new InvalidOperationException("no solution");
         return CalcTime(solved).ToString();
     }
 
-    public static FiniteGrid2D<char>? Solve(FiniteGrid2D<char> input)
+    private sealed class LoopSolver
     {
-        var g = new FiniteGrid2D<char>(input);          // work on a copy
-        if (!Propagate(g)) return null;
+        private const int Wall = 16;
+        // bit 0 = left, 1 = up, 2 = right, 3 = down (same order as Direction)
+        private static readonly int[] Shapes = [3, 5, 6, 9, 10, 12];   // J - L 7 | F
+        private static readonly int[] Opp = [2, 3, 0, 1];
+        private static readonly int[] Dx = [-1, 0, 1, 0];
+        private static readonly int[] Dy = [0, -1, 0, 1];
 
-        var dots = g.Where(t => t.value == '.').Select(t => t.pos)
-                    .OrderBy(p => p.Y).ThenBy(p => p.X).ToList();
-        if (dots.Count == 0) return g;                  // solved
+        private readonly int _w, _h, _n, _total;
+        private readonly int[] _cell, _parent, _size;
+        private readonly int[][] _nb;                       // neighbor index per direction, -1 = bound
+        private readonly List<int> _trail = [], _ufStack = [];
+        private readonly bool _initialOk = true;
 
-        var pos = dots[0];
-        var (sure, free) = Look(g, pos);
+        public static FiniteGrid2D<char>? Solve(FiniteGrid2D<char> input) => new LoopSolver(input).Run();
 
-        foreach (var (shape, dirs) in Connects)
+        private LoopSolver(FiniteGrid2D<char> g)
         {
-            // must include every sure connection and use only non-blocked sides
-            if (!sure.All(d => dirs.Contains(d)) || !dirs.All(d => free.Contains(d)))
-                continue;
+            _w = g.Width;
+            _h = g.Height;
+            _n = _w * _h;
+            _cell = new int[_n];
+            _parent = new int[_n];
+            _size = new int[_n];
+            _nb = new int[_n][];
 
-            g[pos] = shape;
-            var solved = Solve(g);                      // copies g itself
-            if (solved != null) return solved;
-        }
-        return null;                                    // dead end -> backtrack
-    }
+            for (int y = 0; y < _h; y++)
+                for (int x = 0; x < _w; x++)
+                {
+                    int i = y * _w + x;
+                    _cell[i] = ToCode(g[new Point(x, y)]);
+                    _parent[i] = i;
+                    _size[i] = 1;
+                    _nb[i] = new int[4];
+                    for (int d = 0; d < 4; d++)
+                    {
+                        int nx = x + Dx[d], ny = y + Dy[d];
+                        _nb[i][d] = nx >= 0 && nx < _w && ny >= 0 && ny < _h ? ny * _w + nx : -1;
+                    }
+                }
 
-    /// sure = neighbors that are traces opening toward pos; free = sure + damaged neighbors.
-    private static (List<Direction> sure, List<Direction> free) Look(FiniteGrid2D<char> g, Point pos)
-    {
-        var sure = new List<Direction>();
-        var free = new List<Direction>();
+            _total = _cell.Count(c => c != Wall);
 
-        foreach (var dir in Directions.All4)
-        {
-            var n = pos + dir.ToSize();
-            if (!g.Contains(n)) continue;               // bound = blocker
-
-            var c = g[n];
-            if (c == '.')
-                free.Add(dir);
-            else if (Connects.TryGetValue(c, out var opens) && opens.Contains(dir.Opposite()))
+            // connect the traces that are already in place (right and down only, so each pair is seen once)
+            for (int i = 0; i < _n; i++)
             {
-                sure.Add(dir);
-                free.Add(dir);
+                if (!IsTrace(_cell[i])) continue;
+                for (int d = 2; d <= 3; d++)
+                {
+                    int n = _nb[i][d];
+                    if ((_cell[i] >> d & 1) != 0 && n >= 0 && IsTrace(_cell[n]) && (_cell[n] >> Opp[d] & 1) != 0
+                        && !Union(i, n))
+                        _initialOk = false;
+                }
             }
-            // '#' or a trace pointing elsewhere = blocker
         }
-        return (sure, free);
-    }
 
-    /// Your part 1 rule, repeated until stable. False = contradiction.
-    private static bool Propagate(FiniteGrid2D<char> g)
-    {
-        bool changed;
-        do
+        private FiniteGrid2D<char>? Run()
         {
-            changed = false;
-            foreach (var pos in g.Where(t => t.value == '.').Select(t => t.pos).ToList())
+            if (!_initialOk) return null;
+            var dots = Enumerable.Range(0, _n).Where(i => _cell[i] == 0).ToList();
+            return Search(dots) ? new FiniteGrid2D<char>(_w, _h, (x, y) => ToChar(_cell[y * _w + x])) : null;
+        }
+
+        private bool Search(List<int> queue)
+        {
+            int trailMark = _trail.Count, ufMark = _ufStack.Count;
+            if (!Propagate(queue))
             {
-                var (sure, free) = Look(g, pos);
-                if (sure.Count > 2 || free.Count < 2) return false;
-
-                var open = sure.Count == 2 ? sure : free.Count == 2 ? free : null;
-                if (open is null) continue;
-
-                g[pos] = Connects.First(kv => open.All(d => kv.Value.Contains(d))).Key;
-                changed = true;
+                Undo(trailMark, ufMark);
+                return false;
             }
-        } while (changed);
 
-        return LoopsAreValid(g);
-    }
+            int pick = Array.IndexOf(_cell, 0);
+            if (pick < 0) return true;                      // no dots left -> solved
 
-    /// Rejects any closed loop that doesn't cover every non-'#' tile.
-    private static bool LoopsAreValid(FiniteGrid2D<char> g)
-    {
-        int total = g.Count(t => t.value != '#');
-        var seen = new HashSet<Point>();
+            Look(pick, out int sure, out int free);
+            foreach (var shape in Shapes)
+            {
+                // must include every sure side and use only non-blocked sides
+                if ((shape & sure) != sure || (shape & free) != shape) continue;
 
-        foreach (var (start, value) in g)
-        {
-            if (!Connects.ContainsKey(value) || seen.Contains(start)) continue;
+                int tm = _trail.Count, um = _ufStack.Count;
+                if (Place(pick, shape) && Search(DotNeighbors(pick)))
+                    return true;
+                Undo(tm, um);
+            }
 
-            var length = LoopLength(g, start, seen);
-            if (length > 0 && length < total) return false;
+            Undo(trailMark, ufMark);                        // dead end -> backtrack
+            return false;
         }
-        return true;
-    }
 
-    /// Walks from start; returns the loop length, or -1 if the chain ends at a damaged tile.
-    private static int LoopLength(FiniteGrid2D<char> g, Point start, HashSet<Point> seen)
-    {
-        var pos = start;
-        Direction? back = null;
-        int length = 0;
-
-        while (true)
+        /// Part 1 rule, but only for the queued dots. False = contradiction.
+        private bool Propagate(List<int> queue)
         {
-            seen.Add(pos);
-            length++;
+            while (queue.Count > 0)
+            {
+                int i = queue[^1];
+                queue.RemoveAt(queue.Count - 1);
+                if (_cell[i] != 0) continue;
 
-            var dir = Connects[g[pos]].First(d => d != back);
-            var next = pos + dir.ToSize();
-            var from = dir.Opposite();
+                Look(i, out int sure, out int free);
+                int sureCount = BitOperations.PopCount((uint)sure);
+                int freeCount = BitOperations.PopCount((uint)free);
+                if (sureCount > 2 || freeCount < 2) return false;
 
-            if (!g.Contains(next) || !Connects.TryGetValue(g[next], out var opens) || !opens.Contains(from))
-                return -1;                              // open end: bound, '#', or '.'
+                int shape = sureCount == 2 ? sure : freeCount == 2 ? free : 0;
+                if (shape == 0) continue;
 
-            if (next == start) return length;
-            pos = next;
-            back = from;
+                if (!Place(i, shape)) return false;
+                queue.AddRange(DotNeighbors(i));            // their situation has changed
+            }
+            return true;
         }
+
+        /// sure = sides whose neighbor is a trace opening toward i; free = sure + sides with a damaged neighbor.
+        private void Look(int i, out int sure, out int free)
+        {
+            sure = free = 0;
+            for (int d = 0; d < 4; d++)
+            {
+                int n = _nb[i][d];
+                if (n < 0) continue;                        // bound = blocker
+
+                int c = _cell[n];
+                if (c == 0)
+                    free |= 1 << d;
+                else if (c != Wall && (c >> Opp[d] & 1) != 0)
+                    sure |= 1 << d;
+                // '#' or a trace pointing elsewhere = blocker
+            }
+            free |= sure;
+        }
+
+        private bool Place(int i, int shape)
+        {
+            _cell[i] = shape;
+            _trail.Add(i);
+
+            for (int d = 0; d < 4; d++)
+            {
+                if ((shape >> d & 1) == 0) continue;
+                int n = _nb[i][d];
+                if (IsTrace(_cell[n]) && !Union(i, n))
+                    return false;                           // closed a loop that doesn't cover everything
+            }
+            return true;
+        }
+
+        private List<int> DotNeighbors(int i)
+        {
+            var result = new List<int>(4);
+            foreach (int n in _nb[i])
+                if (n >= 0 && _cell[n] == 0) result.Add(n);
+            return result;
+        }
+
+        // union-find by size, no path compression, so unions can be rolled back
+        private int Find(int a)
+        {
+            while (_parent[a] != a) a = _parent[a];
+            return a;
+        }
+
+        private bool Union(int a, int b)
+        {
+            int ra = Find(a), rb = Find(b);
+            if (ra == rb) return _size[ra] == _total;       // a loop is fine only if it is the whole board
+
+            if (_size[ra] < _size[rb]) (ra, rb) = (rb, ra);
+            _parent[rb] = ra;
+            _size[ra] += _size[rb];
+            _ufStack.Add(rb);
+            return true;
+        }
+
+        private void Undo(int trailMark, int ufMark)
+        {
+            while (_ufStack.Count > ufMark)
+            {
+                int child = _ufStack[^1];
+                _ufStack.RemoveAt(_ufStack.Count - 1);
+                int parent = _parent[child];
+                _size[parent] -= _size[child];
+                _parent[child] = child;
+            }
+            while (_trail.Count > trailMark)
+            {
+                _cell[_trail[^1]] = 0;
+                _trail.RemoveAt(_trail.Count - 1);
+            }
+        }
+
+        private static bool IsTrace(int code) => code != 0 && code != Wall;
+
+        private static int ToCode(char c) => c switch
+        {
+            '.' => 0,
+            '#' => Wall,
+            '-' => 5,
+            '|' => 10,
+            'F' => 12,
+            '7' => 9,
+            'L' => 6,
+            'J' => 3,
+            _ => throw new InvalidOperationException($"Unknown tile '{c}'")
+        };
+
+        private static char ToChar(int code) => code switch
+        {
+            0 => '.',
+            Wall => '#',
+            5 => '-',
+            10 => '|',
+            12 => 'F',
+            9 => '7',
+            6 => 'L',
+            3 => 'J',
+            _ => throw new InvalidOperationException($"Bad tile code {code}")
+        };
     }
 }
