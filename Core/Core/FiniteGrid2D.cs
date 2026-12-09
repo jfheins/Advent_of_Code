@@ -20,6 +20,8 @@ namespace Core
         public int Height => Bounds.Height;
         public Size Size => Bounds.Size;
         public Point TopLeft => Bounds.Location;
+        public Point TopRight => new(Bounds.Right - 1, Bounds.Top);
+        public Point BottomLeft => new(Bounds.Left, Bounds.Bottom - 1);
         public Point BottomRight => new(Bounds.Right - 1, Bounds.Bottom - 1);
 
         protected readonly Dictionary<Point, TNode> _values = new();
