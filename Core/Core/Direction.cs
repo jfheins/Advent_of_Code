@@ -25,14 +25,14 @@ namespace Core
 
     public static class Directions
     {
-        public static Direction[] Vertical => new Direction[] { Direction.Up, Direction.Down };
-        public static Direction[] Horizontal => new Direction[] { Direction.Left, Direction.Right };
+        public static Direction[] Vertical => [Direction.Up, Direction.Down];
+        public static Direction[] Horizontal => [Direction.Left, Direction.Right];
 
-        public static Direction[] AntiReading => new Direction[] { Direction.Left, Direction.Up };
-        public static Direction[] Reading => new Direction[] { Direction.Right, Direction.Down };
-        public static Direction[] All4 => new Direction[] { Direction.Left, Direction.Up, Direction.Right, Direction.Down };
-        public static Direction8[] All8 => new Direction8[] { Direction8.UpLeft, Direction8.Up, Direction8.UpRight,
-            Direction8.Left, Direction8.Right, Direction8.DownLeft, Direction8.Down, Direction8.DownRight };
+        public static Direction[] AntiReading => [Direction.Left, Direction.Up];
+        public static Direction[] Reading => [Direction.Right, Direction.Down];
+        public static Direction[] All4 => [Direction.Left, Direction.Up, Direction.Right, Direction.Down];
+        public static Direction8[] All8 => [ Direction8.UpLeft, Direction8.Up, Direction8.UpRight,
+            Direction8.Left, Direction8.Right, Direction8.DownLeft, Direction8.Down, Direction8.DownRight ];
 
         public static Direction8[] Diagonal => [Direction8.UpLeft, Direction8.UpRight,
             Direction8.DownLeft, Direction8.DownRight];
