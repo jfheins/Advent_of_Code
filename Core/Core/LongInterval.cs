@@ -71,6 +71,14 @@ public readonly record struct LongInterval : IEnumerable<long>
             throw new InvalidOperationException("Intervals do not overlap");
         return new LongInterval(Math.Min(Start, other.Start), Math.Max(End, other.End));
     }
+
+    /// <summary>
+    /// Merges this interval with another if they overlap or are adjacent; returns null if disjoint.
+    /// </summary>
+    public LongInterval? Merge(LongInterval other) =>
+        Start <= other.End && other.Start <= End
+            ? new LongInterval(Math.Min(Start, other.Start), Math.Max(End, other.End))
+            : null;
     
     public static explicit operator LongInterval(Interval it) => new(it.Start, it.End);
 
