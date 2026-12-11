@@ -206,7 +206,7 @@ Both interval types are **half-open `[Start, End)`** (`Start` inclusive, `End` e
 ### `LongInterval` (`LongInterval.cs`)
 `readonly record struct LongInterval : IEnumerable<long>`
 - **Construction:** `new LongInterval(long start, long end)`, `FromStartAndLength(start, length)`, `FromInclusiveEnd(start, end)`, `Create(start, end)`, `ParseInclusive(ReadOnlySpan<char> str)` (parses `"a-b"` as `[a, b+1)`), explicit cast `(LongInterval)interval`.
-- **Properties & methods:** `Start`, `End`, `Length`, `IsEmpty`, `Last()`, `Contains(long)`, `Contains(double)`, `Contains(LongInterval)`, `OverlapsWith(LongInterval)`, `Intersect(LongInterval)` -> `(prefix, intersection, suffix)`, `Union(LongInterval)` (throws if non-overlapping).
+- **Properties & methods:** `Start`, `End`, `Length`, `IsEmpty`, `Last()`, `Contains(long)`, `Contains(double)`, `Contains(LongInterval)`, `OverlapsWith(LongInterval)`, `Intersect(LongInterval)` -> `(prefix, intersection, suffix)`, `Union(LongInterval)` (throws if non-overlapping), `Merge(LongInterval)` -> `LongInterval?` (merges overlapping or adjacent intervals; `null` if disjoint).
 
 ---
 

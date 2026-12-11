@@ -1,104 +1,182 @@
 using System.Diagnostics;
+using Core;
 
 namespace AoC_2026.Days;
 
 public sealed class Day_11 : BaseDay
 {
-    private readonly string[] _input;
+    private const long PiItemNumber = 2026;
+
+    private enum Op : byte { Add, SubtractFrom }
+    private enum Condition : byte { None, GreaterThan, LessThan }
+
+    private readonly record struct Instruction(Op Op, long X, Condition Condition, long Y)
+    {
+        public bool ConditionMatches(long acc) => Condition switch {
+            Condition.None => true,
+            Condition.GreaterThan => acc > Y,
+            Condition.LessThan => acc < Y,
+            _ => throw new UnreachableException()
+        };
+
+        public long Execute(long acc) => Op == Op.SubtractFrom ? X - acc : acc + X;
+
+        public LongInterval Invert(LongInterval accRange) => Op == Op.SubtractFrom
+            ? new LongInterval(X - accRange.End + 1, X - accRange.Start + 1)
+            : new LongInterval(accRange.Start - X, accRange.End - X);
+
+        public LongInterval? FilterByCondition(LongInterval accRange, bool match) => (Condition, match) switch {
+            (Condition.GreaterThan, true) => LongInterval.Create(Math.Max(accRange.Start, Y + 1), accRange.End),
+            (Condition.GreaterThan, false) => LongInterval.Create(accRange.Start, Math.Min(accRange.End, Y + 1)),
+            (Condition.LessThan, true) => LongInterval.Create(accRange.Start, Math.Min(accRange.End, Y)),
+            (Condition.LessThan, false) => LongInterval.Create(Math.Max(accRange.Start, Y), accRange.End),
+            _ => throw new UnreachableException()
+        };
+    }
+
+    private readonly Instruction[] _program;
 
     public Day_11()
     {
-        _input = File.ReadAllLines(InputFilePath);
+        _program = File.ReadAllLines(InputFilePath).SelectArray(ParseInstruction);
     }
 
-    public override async ValueTask<string> Solve_1()
+    public override ValueTask<string> Solve_1()
     {
-        long accumulator = 2026;
+        var acc = PiItemNumber;
 
-        foreach (var cmd in _input)
+        foreach (var instruction in _program)
         {
-            accumulator = cmd.Split(" if ") switch {
-                [var instruction, var condition] when Test(condition, accumulator) => Eval(instruction, accumulator),
-                [var instruction] => Eval(instruction, accumulator),
-                _ => accumulator
-            };
+            if (instruction.ConditionMatches(acc))
+                acc = instruction.Execute(acc);
         }
 
-        return accumulator.ToString();
+        return ValueTask.FromResult(acc.ToString());
     }
 
     public override ValueTask<string> Solve_2()
     {
-        HashSet<long> candidates = [2026];
+        var accRanges = new List<LongInterval> { LongInterval.FromStartAndLength(PiItemNumber, 1) };
+        var previousRanges = new List<LongInterval>();
 
-        for (var i = _input.Length - 1; i >= 0; i--)
+        for (var i = _program.Length - 1; i >= 0; i--)
         {
-            Console.WriteLine(i + " _ " + candidates.Count);
-            var predecessors = new HashSet<long>();
+            var instruction = _program[i];
+            previousRanges.Clear();
+            previousRanges.EnsureCapacity(accRanges.Count);
 
-            if (_input[i].Split(" if ") is [var instruction1, var condition])
+            if (instruction.Condition == Condition.None)
             {
-                foreach (var after in candidates)
+                if (instruction.Op == Op.SubtractFrom)
                 {
-                    if (!Test(condition, after)) // condition did not hit, pred = after
-                        predecessors.Add(after);
-
-                    var before = InverseEval(instruction1, after);
-                    if (Test(condition, before)) // condition hit, pred = before
-                        predecessors.Add(before);
+                    for (var j = accRanges.Count - 1; j >= 0; j--)
+                        previousRanges.Add(instruction.Invert(accRanges[j]));
+                }
+                else
+                {
+                    foreach (var range in accRanges)
+                        previousRanges.Add(instruction.Invert(range));
                 }
             }
-            else if (_input[i].Split(" if ") is [var instruction2])
+            else
             {
-                foreach (var after in candidates)
-                {
-                    predecessors.Add(InverseEval(instruction2, after));
-                }
+                ReverseConditional(instruction, accRanges, previousRanges);
             }
 
-            candidates = predecessors;
+            (accRanges, previousRanges) = (previousRanges, accRanges);
         }
 
-        return ValueTask.FromResult(candidates.Count.ToString());
+        return ValueTask.FromResult(accRanges.Sum(range => range.Length).ToString());
     }
 
-    private static bool Test(string condition, long accumulator)
+    private static void ReverseConditional(Instruction instruction, List<LongInterval> accRanges, List<LongInterval> output)
     {
-        var p = condition.Split(' ');
-        Debug.Assert(p.Length == 3);
-        Debug.Assert(p[0] == "acc");
-        return p[1] switch {
-            ">" => accumulator > long.Parse(p[2]),
-            "<" => accumulator < long.Parse(p[2]),
-            _ => throw new NotImplementedException()
-        };
+        var notTakenIdx = 0;
+        var takenIdx = instruction.Op == Op.SubtractFrom ? accRanges.Count - 1 : 0;
+        var takenStep = instruction.Op == Op.SubtractFrom ? -1 : 1;
+
+        var notTaken = NextNotTaken(instruction, accRanges, ref notTakenIdx);
+        var taken = NextTaken(instruction, accRanges, ref takenIdx, takenStep);
+
+        while (notTaken.HasValue && taken.HasValue)
+        {
+            if (notTaken.Value.Start <= taken.Value.Start)
+            {
+                AddOrMerge(output, notTaken.Value);
+                notTaken = NextNotTaken(instruction, accRanges, ref notTakenIdx);
+            }
+            else
+            {
+                AddOrMerge(output, taken.Value);
+                taken = NextTaken(instruction, accRanges, ref takenIdx, takenStep);
+            }
+        }
+
+        while (notTaken.HasValue)
+        {
+            AddOrMerge(output, notTaken.Value);
+            notTaken = NextNotTaken(instruction, accRanges, ref notTakenIdx);
+        }
+
+        while (taken.HasValue)
+        {
+            AddOrMerge(output, taken.Value);
+            taken = NextTaken(instruction, accRanges, ref takenIdx, takenStep);
+        }
     }
 
-    private static long Eval(string instruction, long accumulator)
+    private static LongInterval? NextNotTaken(Instruction instruction, List<LongInterval> accRanges, ref int index)
     {
-        var p = instruction.Split(' ').AsSpan();
-        Debug.Assert(p.Length == 5); // one literal, one op and acc, both orders possible
-        Debug.Assert(p[0] == "acc" && p[1] == "=");
-        Debug.Assert(p[2] == "acc" || p[4] == "acc");
-        return p[2..] switch {
-            ["acc", "+", var literal] => accumulator + long.Parse(literal),
-            [var literal, "+", "acc"] => long.Parse(literal) + accumulator,
-            ["acc", "-", var literal] => accumulator - long.Parse(literal),
-            [var literal, "-", "acc"] => long.Parse(literal) - accumulator,
-            _ => throw new NotImplementedException()
-        };
+        while (index < accRanges.Count)
+        {
+            if (instruction.FilterByCondition(accRanges[index++], match: false) is { } range)
+                return range;
+        }
+        return null;
     }
 
-    private static long InverseEval(string instruction, long after)
+    private static LongInterval? NextTaken(Instruction instruction, List<LongInterval> accRanges, ref int index, int step)
     {
-        var p = instruction.Split(' ').AsSpan();
+        while (index >= 0 && index < accRanges.Count)
+        {
+            var inverted = instruction.Invert(accRanges[index]);
+            index += step;
+            if (instruction.FilterByCondition(inverted, match: true) is { } range)
+                return range;
+        }
+        return null;
+    }
 
-        return p[2..] switch {
-            ["acc", "+", var literal] => after - long.Parse(literal),
-            [var literal, "+", "acc"] => after - long.Parse(literal),
-            ["acc", "-", var literal] => after + long.Parse(literal),
-            [var literal, "-", "acc"] => long.Parse(literal) - after,
+    private static void AddOrMerge(List<LongInterval> merged, LongInterval range)
+    {
+        if (merged.Count > 0 && merged[^1].Merge(range) is { } combined)
+            merged[^1] = combined;
+        else
+            merged.Add(range);
+    }
+
+    private static Instruction ParseInstruction(string line)
+    {
+        var parts = line.Split(" if ");
+        var expr = parts[0].Split(' ').AsSpan();
+        Debug.Assert(expr.Length == 5 && expr[0] == "acc" && expr[1] == "=");
+
+        var (op, x) = expr[2..] switch {
+            ["acc", "+", var lit] => (Op.Add, long.Parse(lit)),
+            [var lit, "-", "acc"] => (Op.SubtractFrom, long.Parse(lit)),
             _ => throw new NotImplementedException()
         };
+
+        if (parts.Length == 1)
+            return new Instruction(op, x, Condition.None, 0);
+
+        var cond = parts[1].Split(' ');
+        Debug.Assert(cond.Length == 3 && cond[0] == "acc");
+        var condition = cond[1] switch {
+            ">" => Condition.GreaterThan,
+            "<" => Condition.LessThan,
+            _ => throw new NotImplementedException()
+        };
+        return new Instruction(op, x, condition, long.Parse(cond[2]));
     }
 }
