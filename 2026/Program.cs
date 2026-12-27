@@ -2,6 +2,7 @@
 using AoCHelper;
 using Core;
 using Flurl.Http;
+using System.Diagnostics;
 using System.Net;
 
 namespace AoC_2026;
@@ -31,7 +32,10 @@ static class Program
             }
         }
 
-        await Solver.SolveLast(c =>
+        foreach (var d in AllDaysTypes())
+            await WarmUp(d);
+
+        await Solver.SolveAll(c =>
         {
             c.ShowConstructorElapsedTime = true;
             c.ShowTotalElapsedTimePerDay = true;
@@ -40,12 +44,21 @@ static class Program
         });
     }
 
-    private static async ValueTask WarmUp<T>()
+    private static Task WarmUp<T>()
         where T : BaseDay, new()
+        => WarmUp(typeof(T));
+
+    private static readonly TimeSpan WarmupTimeout = TimeSpan.FromSeconds(2);
+
+    private static async Task WarmUp(Type t)
     {
         // Tiered JIT: methods go tier0 -> instrumented (PGO) -> tier1, each step needing ~30 calls
         // and a quiet period of ~100ms before call counting starts. Two rounds get past both steps.
-        var instance = new T();
+
+        var start = Stopwatch.GetTimestamp();
+        Console.Write("Warming up " + t.Name + " ...");
+
+        var instance = (BaseDay)Activator.CreateInstance(t)!;
         for (var round = 0; round < 4; round++)
         {
             for (var i = 0; i < 50; i++)
@@ -55,15 +68,21 @@ static class Program
                 await instance.Solve_2();
             }
 
+            if (Stopwatch.GetElapsedTime(start) > WarmupTimeout)
+                break;
+
             await Task.Delay(150);
         }
+        Console.WriteLine($" done! ({Stopwatch.GetElapsedTime(start).TotalSeconds:0.0}s)");
     }
 
-    private static IEnumerable<string> AllDays() =>
+    private static IEnumerable<Type> AllDaysTypes() =>
         typeof(BaseDay)
             .Assembly.GetTypes()
-            .Where(t => t.IsClass && t.IsSubclassOf(typeof(BaseDay)) && !t.IsAbstract)
-            .Select(it => it.Name);
+            .Where(t => t.IsClass && t.IsSubclassOf(typeof(BaseDay)) && !t.IsAbstract);
+
+    private static IEnumerable<string> AllDays() =>
+        AllDaysTypes().Select(it => it.Name);
 
     private static void ConfigureProxy()
     {
