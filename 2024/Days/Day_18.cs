@@ -14,7 +14,7 @@ public sealed class Day_18 : BaseDay
     public Day_18()
     {
         _input = File.ReadAllLines(InputFilePath);
-        _bfs = new BreadthFirstSearch<Point>(null, Walk) { PerformParallelSearch = false };
+        _bfs = new BreadthFirstSearch<Point>(null, Walk);
     }
 
     public override void Clear()

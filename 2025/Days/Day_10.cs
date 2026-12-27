@@ -43,7 +43,7 @@ public sealed class Day_10 : BaseDay
         var totalPresses = 0;
         foreach (var machine in _input)
         {
-            var bfs = new BreadthFirstSearch<int>(null, Expand) { PerformParallelSearch = false };
+            var bfs = new BreadthFirstSearch<int>(null, Expand);
 
             var presses = bfs.FindFirst(0, it => it == machine.Goal);
             if (presses != null)

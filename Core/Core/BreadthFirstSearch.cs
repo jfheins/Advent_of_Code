@@ -16,8 +16,6 @@ public class BreadthFirstSearch<TNode>(IEqualityComparer<TNode>? comparer, Func<
     private readonly IEqualityComparer<TNode> _comparer = comparer ?? EqualityComparer<TNode>.Default;
     private readonly Func<TNode, IEnumerable<TNode>> _expander = expander;
 
-    public bool PerformParallelSearch { get; set; } = true;
-
     public IPath<TNode>? FindFirst(TNode initialNode,
         Func<TNode, bool> targetPredicate,
         ProgressReporterCallback? progressReporter = null,
@@ -80,26 +78,11 @@ public class BreadthFirstSearch<TNode>(IEqualityComparer<TNode>? comparer, Func<
             progressReporter?.Invoke(currentLevel.Count, visited.Count - currentLevel.Count);
 
             var nextLevel = new List<NodeWithPredecessor>();
-            if (PerformParallelSearch)
+            foreach (var source in currentLevel)
             {
-                // Expand in parallel while visited is read-only, then deduplicate sequentially.
-                var candidates = currentLevel.AsParallel()
-                    .SelectMany(source => _expander(source.Item)
-                        .Where(dest => !visited.Contains(dest))
-                        .Select(dest => (dest, source)))
-                    .ToList();
-                foreach (var (dest, source) in candidates)
+                foreach (var dest in _expander(source.Item))
                     if (visited.Add(dest))
                         nextLevel.Add(new NodeWithPredecessor(dest, source));
-            }
-            else
-            {
-                foreach (var source in currentLevel)
-                {
-                    foreach (var dest in _expander(source.Item))
-                        if (visited.Add(dest))
-                            nextLevel.Add(new NodeWithPredecessor(dest, source));
-                }
             }
 
             currentLevel = nextLevel;

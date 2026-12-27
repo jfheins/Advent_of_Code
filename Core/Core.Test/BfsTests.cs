@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Core.Test;
@@ -112,37 +111,7 @@ public class BfsTests
             yield return p + new Size(0, 1);
         }
 
-        var bfs = new BreadthFirstSearch<Point>(EqualityComparer<Point>.Default, Expander)
-        {
-            PerformParallelSearch = false
-        };
-
-        var result = bfs.FindAll(Point.Empty, p => (p.X + p.Y) % 5 == 0);
-
-        var resultCount = (100 / 5 * (100 + 5) / 2) + (100 / 5) + 1;
-        Assert.AreEqual(resultCount, result.Count);
-        Assert.AreEqual(5151, expansionCount);
-    }
-
-    [TestMethod]
-    public void ParallelSearchIsExhaustive()
-    {
-        var expansionCount = 0;
-
-        IEnumerable<Point> Expander(Point p)
-        {
-            _ = Interlocked.Increment(ref expansionCount);
-            if (p.X + p.Y >= 100)
-                yield break;
-
-            yield return p + new Size(1, 0);
-            yield return p + new Size(0, 1);
-        }
-
-        var bfs = new BreadthFirstSearch<Point>(EqualityComparer<Point>.Default, Expander)
-        {
-            PerformParallelSearch = true
-        };
+        var bfs = new BreadthFirstSearch<Point>(EqualityComparer<Point>.Default, Expander);
 
         var result = bfs.FindAll(Point.Empty, p => (p.X + p.Y) % 5 == 0);
 

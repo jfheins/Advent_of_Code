@@ -31,10 +31,7 @@ public sealed class Day_07 : BaseDay
     public override async ValueTask<string> Solve_1()
     {
         var emptyList = new List<string>();
-        var search = new BreadthFirstSearch<string>(StringComparer.Ordinal, bag => _containersOf.GetValueOrDefault(bag, emptyList))
-        {
-            PerformParallelSearch = false
-        };
+        var search = new BreadthFirstSearch<string>(StringComparer.Ordinal, bag => _containersOf.GetValueOrDefault(bag, emptyList));
         return search.FindAll("shiny gold", bag => bag != "shiny gold").Count.ToString();
     }
 

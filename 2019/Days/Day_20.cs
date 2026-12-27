@@ -30,13 +30,13 @@ public sealed class Day_20 : BaseDay
 
     public override async ValueTask<string> Solve_1()
     {
-        var search = new BreadthFirstSearch<Point>(null, Expander) { PerformParallelSearch = false };
+        var search = new BreadthFirstSearch<Point>(null, Expander);
         return search.FindFirst(_entrance, p => p == _exit)!.Length.ToString();
     }
 
     public override async ValueTask<string> Solve_2()
     {
-        var search = new BreadthFirstSearch<(Point, int)>(null, RecursiveExpander) { PerformParallelSearch = false };
+        var search = new BreadthFirstSearch<(Point, int)>(null, RecursiveExpander);
         return search.FindFirst((_entrance, 0), node => node == (_exit, 0))!.Length.ToString();
     }
 

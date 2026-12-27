@@ -30,7 +30,7 @@ public sealed class Day_10 : BaseDay
 
     private int MinInstructions(FiniteGrid2D<char> region, int idx)
     {
-        var bfs = new BreadthFirstSearch<Point>(null, Expander) { PerformParallelSearch = false };
+        var bfs = new BreadthFirstSearch<Point>(null, Expander);
         _robots[idx] = region.Where(kvp => kvp.value == '@').Select(kvp => kvp.pos).ToArray();
         var paths = _robots[idx].SelectArray(pos => bfs.FindFirst(pos, it => region[it] == 'S')!);
         _shelters[idx] = paths.SelectArray(p => p.Target);

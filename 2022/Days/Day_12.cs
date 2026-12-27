@@ -15,7 +15,7 @@ public sealed class Day_12 : BaseDay
     public override async ValueTask<string> Solve_1()
     {
         var start = _grid.FindFirst('S');
-        var res = new BreadthFirstSearch<Point>(null, Expand) { PerformParallelSearch = false }
+        var res = new BreadthFirstSearch<Point>(null, Expand)
             .FindFirst(start, p => _grid[p] == 'E');
         return res!.Length.ToString();
     }
@@ -34,7 +34,7 @@ public sealed class Day_12 : BaseDay
     public override async ValueTask<string> Solve_2()
     {
         var start = _grid.FindFirst('E');
-        var res = new BreadthFirstSearch<Point>(null, ExpandP2) { PerformParallelSearch = false }
+        var res = new BreadthFirstSearch<Point>(null, ExpandP2)
             .FindFirst(start, p => HeightOf(p) == 'a');
         return res!.Length.ToString();
     }

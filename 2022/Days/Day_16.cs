@@ -23,7 +23,7 @@ public sealed class Day_16 : BaseDay
         _valves = relevantValves.Values.OrderBy(it => it.Name, StringComparer.Ordinal).ToList();
         _startPoint = _valves.IndexWhere(v => v.Name == "AA").First();
 
-        var bfs = new BreadthFirstSearch<string>(null, it => neighbors[it]) { PerformParallelSearch = false };
+        var bfs = new BreadthFirstSearch<string>(null, it => neighbors[it]);
         foreach (var valve in relevantValves.Values)
         {
             var paths = bfs.FindAll(valve.Name, x => x != valve.Name && x != "AA" && relevantValves.ContainsKey(x));
@@ -34,7 +34,7 @@ public sealed class Day_16 : BaseDay
                 valve.Distances.Add((otherIdx, path.Length));
             }
         }
-        _bfs = new BreadthFirstSearch<State>(null, Expander) { PerformParallelSearch = false };
+        _bfs = new BreadthFirstSearch<State>(null, Expander);
     }
 
     public override async ValueTask<string> Solve_1()

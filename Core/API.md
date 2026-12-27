@@ -30,7 +30,6 @@ Common path result interface:
 ### `BreadthFirstSearch<TNode>` (`BreadthFirstSearch.cs`)
 Unweighted shortest-path and reachability search (`where TNode : notnull`).
 - **Constructor:** `BreadthFirstSearch(IEqualityComparer<TNode>? comparer, Func<TNode, IEnumerable<TNode>> expander)`
-- **Property:** `bool PerformParallelSearch { get; set; } = true` — when `true`, `FindAll2` expands levels in parallel via PLINQ. Set to `false` if `expander` is not thread-safe or overhead outweighs parallelism.
 - **Methods:**
   - `IPath<TNode>? FindFirst(TNode initialNode, Func<TNode, bool> targetPredicate, ProgressReporterCallback? progressReporter = null, int maxDepth = int.MaxValue)`
   - `IPath<TNode>? FindFirst(TNode initialNode, Func<NodeWithPredecessor, bool> targetPredicate, ...)`

@@ -71,7 +71,7 @@ public sealed class Day_10 : BaseDay
 
     public override async ValueTask<string> Solve_2()
     {
-        var bfs = new BreadthFirstSearch<Point>(null, Expand2) { PerformParallelSearch = false };
+        var bfs = new BreadthFirstSearch<Point>(null, Expand2);
         var s = _grid.FindFirst('S');
         var paths = bfs.FindAll(s, p => p == _usedNeighbor);
         _loop = paths.First().Steps;

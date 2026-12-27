@@ -53,8 +53,7 @@ public sealed class Day_18 : BaseDay
             {
                 cubes[p.X, p.Y, p.Z] = true;
                 return Get6N(p).Where(InRange).Where(n => !cubes[n.X, n.Y, n.Z]);
-            })
-            { PerformParallelSearch = false };
+            });
         _ = bfs.FindReachable(new Point3(0, 0, 0));
 
         var inner = new List<Point3>();

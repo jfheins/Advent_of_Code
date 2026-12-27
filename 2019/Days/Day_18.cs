@@ -55,10 +55,7 @@ public sealed class Day_18 : BaseDay
 
             // Populate key path cache
             var keyPoints = keyPositions.Values.ToHashSet();
-            var search = new BreadthFirstSearch<Point>(null, p => p.MoveLURD().Where(x => map[x] != '#'))
-            {
-                PerformParallelSearch = false
-            };
+            var search = new BreadthFirstSearch<Point>(null, p => p.MoveLURD().Where(x => map[x] != '#'));
             foreach (var (key, position) in keyPositions)
             {
                 foreach (var path in search.FindAll(position, p => p != position && keyPoints.Contains(p)))

@@ -11,10 +11,7 @@ public sealed class Day_06 : BaseDay
     {
         var input = File.ReadAllLines(InputFilePath);
         _graph = Graph.FromEdges(input, s => s.Split(')').ToTuple2());
-        _search = new BreadthFirstSearch<GraphNode<string, string>>(_graph.NodeComparer, node => node.Neighbors)
-        {
-            PerformParallelSearch = false
-        };
+        _search = new BreadthFirstSearch<GraphNode<string, string>>(_graph.NodeComparer, node => node.Neighbors);
     }
 
     public override async ValueTask<string> Solve_1()

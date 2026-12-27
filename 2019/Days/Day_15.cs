@@ -12,10 +12,7 @@ public sealed class Day_15 : BaseDay
     public Day_15()
     {
         _labyrinth = new Labyrinth(File.ReadAllText(InputFilePath).ParseLongs());
-        _search = new BreadthFirstSearch<Point>(null, p => p.MoveLURD().Where(_labyrinth.IsOpen))
-        {
-            PerformParallelSearch = false
-        };
+        _search = new BreadthFirstSearch<Point>(null, p => p.MoveLURD().Where(_labyrinth.IsOpen));
     }
 
     public override async ValueTask<string> Solve_1()
