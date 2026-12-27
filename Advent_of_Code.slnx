@@ -7,6 +7,7 @@
   </Folder>
   <Project Path="2015/AoC_2015.csproj" />
   <Project Path="2016/AoC_2016.csproj" />
+  <Project Path="2019/AoC_2019.csproj" />
   <Project Path="2020/AoC_2020.csproj" />
   <Project Path="2021/AoC_2021.csproj" />
   <Project Path="2022/AoC_2022.csproj" />

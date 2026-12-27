@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "AoC_2019": {
+      "commandName": "Project",
+      "workingDirectory": "."
+    }
+  }
+}
