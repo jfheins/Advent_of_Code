@@ -37,8 +37,16 @@ public static class AlgebraHelpers
     }
 
     /// <summary>
-    /// Check if a point is inside a polygon using the winding number algorithm
-    /// The polygon should be closed (first point == last point)
+    /// Check if point p lies on the line segment (a,b), endpoints included
+    /// </summary>
+    public static bool IsPointOnSegment(Point p, Point a, Point b)
+        => p.X >= Math.Min(a.X, b.X) && p.X <= Math.Max(a.X, b.X)
+           && p.Y >= Math.Min(a.Y, b.Y) && p.Y <= Math.Max(a.Y, b.Y)
+           && Orient(a, b, p) == 0;
+
+    /// <summary>
+    /// Check if a point is inside a polygon or on its border, using the winding number algorithm
+    /// The last point is connected to the first one, so repeating the first point at the end is optional
     /// </summary>
     public static bool IsPointInPolygon(Point point, IReadOnlyCollection<Point> polygon)
     {
@@ -47,6 +55,10 @@ public static class AlgebraHelpers
 
         foreach (var b in polygon)
         {
+            // The winding number is only reliable off the border
+            if (IsPointOnSegment(point, a, b))
+                return true;
+
             if (a.Y <= point.Y)
             {
                 if (b.Y > point.Y) // Upward crossing

@@ -187,7 +187,8 @@ Both implement `ICuboid` (`Location`, `Width`, `Height`, `Depth`, `TopRight` exc
 ### `AlgebraHelpers` (`AlgebraHelpers.cs`) & Polygon helpers (`LinqHelpers.cs`)
 - `AlgebraHelpers.Orient(Point a, Point b, Point c)` — returns `+1` (left), `-1` (right), `0` (collinear).
 - `AlgebraHelpers.ProperIntersection(Point a, Point b, Point c, Point d)` — strict segment crossing (excluding shared endpoints).
-- `AlgebraHelpers.IsPointInPolygon(Point point, IReadOnlyCollection<Point> polygon)` — winding number test (closed polygon).
+- `AlgebraHelpers.IsPointOnSegment(Point p, Point a, Point b)` — whether `p` lies on segment `(a, b)`, endpoints included.
+- `AlgebraHelpers.IsPointInPolygon(Point point, IReadOnlyCollection<Point> polygon)` — winding number test. **Points on the border (edges and vertices) count as inside.** Works for any simple polygon in either orientation; the last point connects to the first, so repeating the first point at the end is optional.
 - `LinqHelpers.PolygonArea(this IEnumerable<Point> points)` — shoelace area.
 - `LinqHelpers.PickTheorem(this IReadOnlyList<Point> points)` — returns `(long Area, long Edge, long Inside)` for a closed, axis-aligned polygon (`points[0] == points[^1]`).
 
