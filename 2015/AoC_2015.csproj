@@ -5,7 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AoCHelper" VersionOverride="1.0.2" />
+    <PackageReference Include="AoCHelper" />
     <PackageReference Include="morelinq" />
   </ItemGroup>
 

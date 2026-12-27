@@ -1,30 +1,27 @@
-﻿using AoC_2020.Days;
-
 using Core;
 
 namespace AoC_2023.Days;
 
-public sealed partial class Day_08 : BaseDay
+public sealed class Day_08 : BaseDay
 {
-    private readonly string[] _input;
+    private readonly string _instructions;
+    private readonly Dictionary<string, (string left, string right)> _nodes;
 
     public Day_08()
     {
-        _input = File.ReadAllLines(InputFilePath);
+        var input = File.ReadAllLines(InputFilePath);
+        _instructions = input[0];
+        _nodes = input[2..].ToDictionary(line => line[..3], line => (line[7..10], line[12..15]));
     }
 
     public override async ValueTask<string> Solve_1()
     {
-        var instr = _input[0];
-
-        var nodes = _input[2..].ToDictionary(line => line[0..3], line => (line[7..10], line[12..15]));
-
         var currentNode = "AAA";
         var steps = 0;
         while (currentNode != "ZZZ")
         {
-            var i = instr[steps.Modulo(instr.Length)];
-            currentNode = i == 'L' ? nodes[currentNode].Item1 : nodes[currentNode].Item2;
+            var instr = _instructions[steps.Modulo(_instructions.Length)];
+            currentNode = instr == 'L' ? _nodes[currentNode].left : _nodes[currentNode].right;
             steps++;
         }
 
@@ -33,23 +30,19 @@ public sealed partial class Day_08 : BaseDay
 
     public override async ValueTask<string> Solve_2()
     {
-        var instructions = _input[0];
-
-        var nodes = _input[2..].ToDictionary(line => line[0..3], line => (line[7..10], line[12..15]));
-
         var loops = new Dictionary<string, (int start, long len)>();
         var loopCount = 0;
 
-        var currentNodes = new List<string>(nodes.Keys.Where(n => n.EndsWith('A')));
+        var currentNodes = _nodes.Keys.Where(n => n.EndsWith('A')).ToList();
         var steps = 0;
         while (true)
         {
-            var instr = instructions[steps.Modulo(instructions.Length)];
+            var instr = _instructions[steps.Modulo(_instructions.Length)];
 
-            for (int i = 0; i < currentNodes.Count; i++)
+            for (var i = 0; i < currentNodes.Count; i++)
             {
-                var n = nodes[currentNodes[i]];
-                currentNodes[i] = instr == 'L' ? n.Item1 : n.Item2;
+                var n = _nodes[currentNodes[i]];
+                currentNodes[i] = instr == 'L' ? n.left : n.right;
             }
             steps++;
 
@@ -76,9 +69,10 @@ public sealed partial class Day_08 : BaseDay
         }
 
         var maxStart = loops.Values.Max(t => t.start);
-        var tuples = loops.Values.Select(it => (it.len, (int)(it.len - ((maxStart - it.start) % it.len)))).ToList();
-        var coprimes = tuples.Select((x, i) => i == 0 ? x.len : x.len / 271).ToArray();
-        var remain = tuples.SelectArray(x => x.Item2).ToArray();
+        var tuples = loops.Values.SelectList(it => (it.len, remain: it.len - ((maxStart - it.start) % it.len)));
+        // All loop lengths are multiples of the instruction length
+        var coprimes = tuples.Select((x, i) => i == 0 ? x.len : x.len / _instructions.Length).ToArray();
+        var remain = tuples.SelectArray(x => x.remain);
 
         var remainder = ChineseRemainderTheorem.Solve(coprimes, remain);
         return (maxStart + remainder).ToString();

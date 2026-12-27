@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2024.Days;
 
@@ -31,8 +31,8 @@ public sealed class Day_05 : BaseDay
     {
         public static Rule Parse(string s)
         {
-            var parts = s.Split('|');
-            return new Rule(int.Parse(parts[0]), int.Parse(parts[1]));
+            var (first, second) = s.ParseInts(2).ToTuple2();
+            return new Rule(first, second);
         }
 
         public bool IsCompliant(int[] pageNumbers)
@@ -52,7 +52,8 @@ public sealed class Day_05 : BaseDay
 
     private int[] Fix(int[] update)
     {
-        while (_rules.FirstOrDefault(r => !r.IsCompliant(update)) is { } brokenRule) 
+        update = update.ToArray(); // keep the input intact
+        while (_rules.FirstOrDefault(r => !r.IsCompliant(update)) is { } brokenRule)
             brokenRule.FixOrder(update);
 
         return update;

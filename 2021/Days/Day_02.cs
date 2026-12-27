@@ -1,63 +1,62 @@
-﻿using Core;
+using Core;
 
-namespace AoC_2021.Days
+namespace AoC_2021.Days;
+
+public sealed class Day_02 : BaseDay
 {
-    public class Day_02 : BaseDay
+    private readonly (string d, int val)[] _input;
+
+    public Day_02()
     {
-        private readonly (string d, int val)[] _input;
+        _input = File.ReadAllLines(InputFilePath)
+            .MatchRegexGroups2<string, int>(@"(.+) (\d+)").ToArray();
+    }
 
-        public Day_02()
+    public override async ValueTask<string> Solve_1()
+    {
+        var pos = 0;
+        var depth = 0;
+
+        foreach (var (dir, val) in _input)
         {
-            _input = File.ReadAllLines(InputFilePath)
-                .MatchRegexGroups2<string, int>(@"(.+) (\d+)").ToArray();
-        }
-
-        public override async ValueTask<string> Solve_1()
-        {
-            var pos = 0;
-            var depth = 0;
-
-            foreach (var (dir, val) in _input)
+            if (dir == "forward")
             {
-                if (dir == "forward")
-                {
-                    pos += val;
-                }
-                else if (dir == "down")
-                {
-                    depth += val;
-                }
-                else if (dir == "up")
-                {
-                    depth -= val;
-                }
+                pos += val;
             }
-            return (depth * pos).ToString();
-        }
-
-        public override async ValueTask<string> Solve_2()
-        {
-            var pos = 0;
-            var depth = 0;
-            var aim = 0;
-
-            foreach (var (dir, val) in _input)
+            else if (dir == "down")
             {
-                if (dir == "forward")
-                {
-                    pos += val;
-                    depth += aim * val;
-                }
-                else if (dir == "down")
-                {
-                    aim += val;
-                }
-                else if (dir == "up")
-                {
-                    aim -= val;
-                }
+                depth += val;
             }
-            return (depth * pos).ToString();
+            else if (dir == "up")
+            {
+                depth -= val;
+            }
         }
+        return (depth * pos).ToString();
+    }
+
+    public override async ValueTask<string> Solve_2()
+    {
+        var pos = 0;
+        var depth = 0;
+        var aim = 0;
+
+        foreach (var (dir, val) in _input)
+        {
+            if (dir == "forward")
+            {
+                pos += val;
+                depth += aim * val;
+            }
+            else if (dir == "down")
+            {
+                aim += val;
+            }
+            else if (dir == "up")
+            {
+                aim -= val;
+            }
+        }
+        return (depth * pos).ToString();
     }
 }

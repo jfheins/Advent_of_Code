@@ -1,10 +1,8 @@
-﻿using Core;
-
-using NoAlloq;
+using Core;
 
 namespace AoC_2023.Days;
 
-public sealed partial class Day_14 : BaseDay
+public sealed class Day_14 : BaseDay
 {
     private readonly string[] _input;
 
@@ -52,10 +50,9 @@ public sealed partial class Day_14 : BaseDay
         long SumRow((int y, int weight) it) => it.weight * grid.GetRow(it.y, '.').Count('O');
     }
 
-    private static bool TiltGrid(FiniteGrid2D<char> grid, Direction dir)
+    private static void TiltGrid(FiniteGrid2D<char> grid, Direction dir)
     {
-        var hasChanged = false;
-        var reverse = dir == Direction.Down || dir == Direction.Right;
+        var reverse = dir is Direction.Down or Direction.Right;
 
         if (Directions.Vertical.Contains(dir))
         {
@@ -68,28 +65,26 @@ public sealed partial class Day_14 : BaseDay
         }
         else
         {
-            foreach (var x in grid.GetRowIndices())
+            foreach (var y in grid.GetRowIndices())
             {
-                var chunk = grid.GetRow(x, '.').ToArray();
+                var chunk = grid.GetRow(y, '.').ToArray();
                 Move(chunk);
-                grid.SetRow(x, chunk);
+                grid.SetRow(y, chunk);
             }
         }
-        return hasChanged;
 
         void Move(char[] arr)
         {
             if (reverse)
                 Array.Reverse(arr);
-            hasChanged |= MoveBallsToFront(arr);
+            MoveBallsToFront(arr);
             if (reverse)
                 Array.Reverse(arr);
         }
     }
 
-    private static bool MoveBallsToFront(Span<char> remainder)
+    private static void MoveBallsToFront(Span<char> remainder)
     {
-        var hasChanged = false;
         var fragmentEnd = FindBorder(remainder);
         while (fragmentEnd > -1)
         {
@@ -100,7 +95,6 @@ public sealed partial class Day_14 : BaseDay
                 break;
             fragmentEnd = FindBorder(remainder);
         }
-        return hasChanged;
 
         int FindBorder(ReadOnlySpan<char> it)
         {
@@ -111,13 +105,12 @@ public sealed partial class Day_14 : BaseDay
         void Sort(Span<char> arr)
         {
             int dest;
-            int src = -1;
+            var src = -1;
             while (Search(arr))
             {
                 arr[dest] = 'O';
                 arr[src] = '.';
                 arr = arr[(dest + 1)..];
-                hasChanged = true;
             }
 
             bool Search(ReadOnlySpan<char> l)

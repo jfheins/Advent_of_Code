@@ -1,122 +1,113 @@
-﻿using Core;
-
 using System.Diagnostics;
 using System.Drawing;
+using Core;
 
-namespace AoC_2022.Days
+namespace AoC_2022.Days;
+
+public sealed class Day_15 : BaseDay
 {
-    public sealed class Day_15 : BaseDay
+    private readonly IReadOnlyList<string> _input;
+
+    public Day_15()
     {
-        private IReadOnlyList<string> _input;
+        _input = File.ReadAllLines(InputFilePath);
+    }
 
-        public Day_15()
+    public override async ValueTask<string> Solve_1()
+    {
+        var rowY = 2000000;
+        var row = new Dictionary<int, char>();
+
+        foreach (var sensor in _input)
         {
-            _input = File.ReadAllLines(InputFilePath);
+            var ints = sensor.ParseInts(4);
+            var sensorPoint = new Point(ints[0], ints[1]);
+            var beaconPoint = new Point(ints[2], ints[3]);
+            if (beaconPoint.Y == rowY)
+            {
+                row[beaconPoint.X] = 'B';
+            }
+            var bDist = sensorPoint.ManhattanDistTo(beaconPoint);
+            var yDist = Math.Abs(sensorPoint.Y - rowY);
+
+            var lrDist = bDist - yDist;
+            for (var x = sensorPoint.X - lrDist; x <= sensorPoint.X + lrDist; x++)
+            {
+                _ = row.TryAdd(x, '#');
+            }
         }
 
-        public override async ValueTask<string> Solve_1()
+        return row.Count(kvp => kvp.Value == '#').ToString();
+    }
+
+    public override async ValueTask<string> Solve_2()
+    {
+        var beacons = new HashSet<Point>();
+        var sensors = new List<(Point pos, int r)>();
+        foreach (var line in _input)
         {
-            var rowY = 2000000;
-            var row = new Dictionary<int, char>();
+            var ints = line.ParseInts(4);
+            var sensorPoint = new Point(ints[0], ints[1]);
+            var beaconPoint = new Point(ints[2], ints[3]);
+            var bDist = sensorPoint.ManhattanDistTo(beaconPoint);
+            _ = beacons.Add(beaconPoint);
+            sensors.Add((sensorPoint, bDist));
+        }
+        var avgX = (int)sensors.Average(s => s.pos.X);
+        var avgY = (int)sensors.Average(s => s.pos.Y);
+        var pos = new Point(avgX, avgY);
 
-            foreach (var sensor in _input)
-            {
-                var ints = sensor.ParseInts(4);
-                var sensorPoint = new Point(ints[0], ints[1]);
-                var beaconPoint = new Point(ints[2], ints[3]);
-                if (beaconPoint.Y == rowY)
-                {
-                    row[beaconPoint.X] = 'B';
-                }
-                var bDist = sensorPoint.ManhattanDistTo(beaconPoint);
-                var yDist = Math.Abs(sensorPoint.Y - rowY);
+        var deltas = CalcDeltas(pos);
+        while (deltas.Any(d => d != Size.Empty))
+        {
+            var oldPos = pos;
+            pos = deltas.Aggregate(pos, (p, d) => checked(p + d));
 
-                var lrDist = bDist - yDist;
-                for (int x = sensorPoint.X - lrDist; x <= sensorPoint.X + lrDist; x++)
-                {
-                    if (!row.ContainsKey(x))
-                        row[x] = '#';
-                }
-            }
+            if (oldPos == new Point(2633670, 3071499) && pos == new Point(2633671, 3071499))
+                pos = pos.MoveBy(700_000, 300_000);
+            if (beacons.Contains(pos))
+                pos = pos.MoveBy(1, 1);
 
-            return row.Count(kvp => kvp.Value == '#').ToString();
+            deltas = CalcDeltas(pos);
         }
 
-        public override async ValueTask<string> Solve_2()
+        Debug.Assert(!beacons.Contains(pos));
+        Debug.Assert(sensors.All(s => s.pos.ManhattanDistTo(pos) > s.r));
+        Debug.Assert(pos is { X: > 0, Y: > 0 });
+
+        return (pos.X * 4000000L + pos.Y).ToString();
+
+        List<Size> CalcDeltas(Point p) => sensors.SelectList(s =>
         {
-            var beacons = new HashSet<Point>();
-            var sensors = new List<(Point pos, int r)>();
-            foreach (var line in _input)
+            var sensorDist = s.pos.ManhattanDistTo(p);
+            if (sensorDist > s.r)
+                return Size.Empty;
+
+            var diff = p.Minus(s.pos);
+            var remainder = s.r - sensorDist;
+            Size rem;
+            if (remainder == 0)
             {
-                var ints = line.ParseInts(4);
-                var sensorPoint = new Point(ints[0], ints[1]);
-                var beaconPoint = new Point(ints[2], ints[3]);
-                var bDist = sensorPoint.ManhattanDistTo(beaconPoint);
-                _ = beacons.Add(beaconPoint);
-                sensors.Add((sensorPoint, bDist));
+                rem = diff.X > 0
+                    ? new Size(Math.Sign(diff.X), 0)
+                    : new Size(0, Math.Sign(diff.Y));
             }
-            var avgX = (int)sensors.Average(s => s.pos.X);
-            var avgY = (int)sensors.Average(s => s.pos.Y);
-            var pos = new Point(avgX, avgY);
-
-
-            var deltas = CalcDeltas(pos);
-            var steps = 0;
-            while (deltas.Any(d => d != Size.Empty))
+            else if (diff.X == 0)
             {
-                var oldpos = pos;
-                pos = deltas.Aggregate(pos, (p, d) => checked(p + d));
-
-                if (oldpos == new Point(2633670, 3071499) && pos == new Point(2633671, 3071499))
-                    pos = pos.MoveBy(700_000, 300_000);
-                if (beacons.Contains(pos))
-                    pos = pos.MoveBy(1, 1);
-
-                deltas = CalcDeltas(pos);
-
-                if (steps > 238485)
-                    break;
+                rem = new Size(0, Math.Sign(diff.Y) * remainder);
             }
-
-            Debug.Assert(!beacons.Contains(pos));
-            Debug.Assert(sensors.All(s => s.pos.ManhattanDistTo(pos) > s.r));
-            Debug.Assert(pos.X > 0 && pos.Y > 0);
-
-            return (pos.X * 4000000L + pos.Y).ToString();
-
-            List<Size> CalcDeltas(Point p) => sensors.Select(s =>
-                  {
-                      var sensorDist = s.pos.ManhattanDistTo(p);
-                      if (sensorDist > s.r)
-                          return Size.Empty;
-
-                      var diff = p.Minus(s.pos);
-                      var remainder = s.r - sensorDist;
-                      Size rem;
-                      if (remainder == 0)
-                      {
-                          if (diff.X > 0)
-                              rem = new Size(Math.Sign(diff.X), 0);
-                          else
-                              rem = new Size(0, Math.Sign(diff.Y));
-                      }
-                      else if (diff.X == 0)
-                      {
-                          rem = new Size(0, Math.Sign(diff.Y) * remainder);
-                      }
-                      else if (diff.Y == 0)
-                      {
-                          rem = new Size(Math.Sign(diff.X) * remainder, 0);
-                      }
-                      else
-                      {
-                          var remX = remainder / 2;
-                          var remY = remainder - remX;
-                          rem = new Size(Math.Sign(diff.X) * remX,
-                              Math.Sign(diff.Y) * remY);
-                      }
-                      return rem;
-                  }).ToList();
-        }
+            else if (diff.Y == 0)
+            {
+                rem = new Size(Math.Sign(diff.X) * remainder, 0);
+            }
+            else
+            {
+                var remX = remainder / 2;
+                var remY = remainder - remX;
+                rem = new Size(Math.Sign(diff.X) * remX,
+                    Math.Sign(diff.Y) * remY);
+            }
+            return rem;
+        });
     }
 }

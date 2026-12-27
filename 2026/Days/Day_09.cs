@@ -1,7 +1,6 @@
 using System.Drawing;
 using System.Numerics;
 using Core;
-using Spectre.Console;
 
 namespace AoC_2026.Days;
 
@@ -14,14 +13,15 @@ public sealed class Day_09 : BaseDay
         var input = File.ReadAllLines(InputFilePath);
         _grid = new FiniteGrid2D<char>(input);
     }
-    public override ValueTask<string> Solve_1()
+
+    public override async ValueTask<string> Solve_1()
     {
-        return ValueTask.FromResult(CalcTime(LoopSolver.Deduce(_grid)!).ToString());
+        return CalcTime(LoopSolver.Deduce(_grid)!).ToString();
     }
 
-    public override ValueTask<string> Solve_2()
+    public override async ValueTask<string> Solve_2()
     {
-        return ValueTask.FromResult(CalcTime(LoopSolver.Solve(_grid)!).ToString());
+        return CalcTime(LoopSolver.Solve(_grid)!).ToString();
     }
 
     public static long CalcTime(FiniteGrid2D<char> g)
@@ -87,10 +87,10 @@ public sealed class Day_09 : BaseDay
             _size = Enumerable.Repeat(1, _n).ToArray();
             _nb = new int[_n][];
 
-            for (int y = 0; y < _h; y++)
-                for (int x = 0; x < _w; x++)
+            for (var y = 0; y < _h; y++)
+                for (var x = 0; x < _w; x++)
                 {
-                    int i = y * _w + x;
+                    var i = y * _w + x;
                     _cell[i] = ToSides(g[new Point(x, y)]);
                     _nb[i] = All4
                         .SelectArray(dir =>
@@ -103,10 +103,10 @@ public sealed class Day_09 : BaseDay
             _total = _cell.Count(c => c != Sides.Wall);
 
             // connect the traces already in place (right and down only, so each pair is seen once)
-            for (int i = 0; i < _n; i++)
+            for (var i = 0; i < _n; i++)
                 foreach (var dir in Directions.Reading)
                 {
-                    int n = _nb[i][(int)dir];
+                    var n = _nb[i][(int)dir];
                     if (IsTrace(_cell[i]) && _cell[i].HasFlag(Bit(dir)) && n >= 0
                         && IsTrace(_cell[n]) && _cell[n].HasFlag(Bit(dir.Opposite()))
                         && !Union(i, n))
@@ -117,7 +117,7 @@ public sealed class Day_09 : BaseDay
         private FiniteGrid2D<char>? Run(bool search)
         {
             var pending = new Stack<int>(Enumerable.Range(0, _n).Where(i => _cell[i] == Sides.None));
-            bool ok = _initialOk && (search ? Search(pending) : Propagate(pending));
+            var ok = _initialOk && (search ? Search(pending) : Propagate(pending));
             return ok ? new FiniteGrid2D<char>(_w, _h, (x, y) => ToChar(_cell[y * _w + x])) : null;
         }
 
@@ -132,12 +132,12 @@ public sealed class Day_09 : BaseDay
 
         private bool TrySolve()
         {
-            int pick = Array.IndexOf(_cell, Sides.None);
+            var pick = Array.IndexOf(_cell, Sides.None);
             if (pick < 0) return true; // no dots left -> solved
 
             var (sure, free) = Look(pick);
             return Shapes
-                .Where(s => (s & sure) == sure && (s & free) == s)   // keeps every sure side, uses no blocked side
+                .Where(s => (s & sure) == sure && (s & free) == s) // keeps every sure side, uses no blocked side
                 .Any(s => TryPlace(pick, s));
         }
 
@@ -154,7 +154,7 @@ public sealed class Day_09 : BaseDay
         /// The part 1 rule, only for the queued dots. False = contradiction.
         private bool Propagate(Stack<int> pending)
         {
-            while (pending.TryPop(out int i))
+            while (pending.TryPop(out var i))
             {
                 if (_cell[i] != Sides.None) continue;
 
@@ -165,7 +165,7 @@ public sealed class Day_09 : BaseDay
                 if (shape == Sides.None) continue;
 
                 if (!Place(i, shape)) return false;
-                foreach (int n in DotNeighbors(i)) // their situation has changed
+                foreach (var n in DotNeighbors(i)) // their situation has changed
                     pending.Push(n);
             }
             return true;
@@ -177,7 +177,7 @@ public sealed class Day_09 : BaseDay
             Sides sure = Sides.None, free = Sides.None;
             foreach (var dir in All4)
             {
-                int n = _nb[i][(int)dir];
+                var n = _nb[i][(int)dir];
                 if (n < 0) continue; // bound = blocker
 
                 var c = _cell[n];
@@ -198,7 +198,7 @@ public sealed class Day_09 : BaseDay
 
             foreach (var dir in All4)
             {
-                int n = _nb[i][(int)dir];
+                var n = _nb[i][(int)dir];
                 if (shape.HasFlag(Bit(dir)) && IsTrace(_cell[n]) && !Union(i, n))
                     return false; // closed a loop that doesn't cover everything
             }
@@ -207,7 +207,7 @@ public sealed class Day_09 : BaseDay
 
         private IEnumerable<int> DotNeighbors(int i)
         {
-            foreach (int n in _nb[i])
+            foreach (var n in _nb[i])
                 if (n >= 0 && _cell[n] == Sides.None)
                     yield return n;
         }
@@ -237,7 +237,7 @@ public sealed class Day_09 : BaseDay
         {
             while (_unions.Count > cp.Unions)
             {
-                int child = _unions.Pop();
+                var child = _unions.Pop();
                 _size[_parent[child]] -= _size[child];
                 _parent[child] = child;
             }

@@ -1,18 +1,17 @@
-﻿using AoCHelper;
+using AoCHelper;
 
-namespace AoC_2021
+namespace AoC_2021;
+
+internal static class Program
 {
-    class Program
+    private static async Task Main()
     {
-        static void Main()
+        await Solver.SolveAll(c =>
         {
-            Solver.SolveAll(new SolverConfiguration
-            {
-                ShowConstructorElapsedTime = true,
-                ShowTotalElapsedTimePerDay = true,
-                ElapsedTimeFormatSpecifier = "0.0",
-            });
-            _ = Console.ReadLine();
-        }
+            c.ShowConstructorElapsedTime = true;
+            c.ShowTotalElapsedTimePerDay = true;
+            c.ElapsedTimeFormatSpecifier = "0.0";
+            c.ClearConsole = false;
+        });
     }
 }

@@ -1,5 +1,5 @@
-﻿using Core;
 using System.Runtime.InteropServices;
+using Core;
 
 namespace AoC_2024.Days;
 
@@ -165,14 +165,12 @@ public sealed class Day_17 : BaseDay
 
     private static void CalcSpecial(long regA, List<int> output)
     {
-        long regB;
-        long regC;
         output.Clear();
         while (regA > 0)
         {
-            regB = regA % 8;
+            var regB = regA % 8;
             regB ^= 3;
-            regC = regA / (1 << (int)regB);
+            var regC = regA / (1 << (int)regB);
             regA /= 8;
             regB ^= 5;
             regB ^= regC;

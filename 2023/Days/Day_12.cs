@@ -1,14 +1,13 @@
-﻿using Core;
-
-using NoAlloq;
-
 using System.Collections.Immutable;
+using Core;
+using NoAlloq;
 
 namespace AoC_2023.Days;
 
-public sealed partial class Day_12 : BaseDay
+public sealed class Day_12 : BaseDay
 {
     private readonly string[] _input;
+    private readonly Dictionary<string, long> _cache = new(100_000);
 
     public Day_12()
     {
@@ -33,7 +32,7 @@ public sealed partial class Day_12 : BaseDay
         return new Spring(map, groups.ParseInts());
     }
 
-    record Spring(ImmutableArray<char> Map, int[] Runs) : IEquatable<Spring>
+    private record Spring(ImmutableArray<char> Map, int[] Runs)
     {
         public override string ToString()
         {
@@ -48,11 +47,11 @@ public sealed partial class Day_12 : BaseDay
             return h.ToHashCode();
         }
 
-        public virtual bool Equals(Spring? o)
+        public virtual bool Equals(Spring? other)
         {
-            return o is Spring s
-                && Map.AsSpan().SequenceEqual(s.Map.AsSpan())
-                && Runs.SequenceEqual(s.Runs);
+            return other is not null
+                   && Map.AsSpan().SequenceEqual(other.Map.AsSpan())
+                   && Runs.SequenceEqual(other.Runs);
         }
     }
 
@@ -65,13 +64,10 @@ public sealed partial class Day_12 : BaseDay
     public override async ValueTask<string> Solve_2()
     {
         var springs = _input.SelectArray(ParseLine2);
-        //   var x = springs.Max(it => it.Runs.Max());
         return springs.Sum(CountCached).ToString();
     }
 
-    Dictionary<string, long> _cache = new(100_000);
-
-    long CountCached(Spring s)
+    private long CountCached(Spring s)
     {
         var key = new string(s.Map.AsSpan()) + string.Join(',', s.Runs);
         if (_cache.TryGetValue(key, out var count))
@@ -81,7 +77,7 @@ public sealed partial class Day_12 : BaseDay
         return count;
     }
 
-    long CountArrangements(Spring s)
+    private long CountArrangements(Spring s)
     {
         var qidx = s.Map.IndexOf('?');
         if (qidx > -1)
@@ -101,10 +97,7 @@ public sealed partial class Day_12 : BaseDay
                 res += CountCached(right);
             return res;
         }
-        else
-        {
-            return IsValid(s) ? 1 : 0;
-        }
+        return IsValid(s) ? 1 : 0;
 
         static Spring? MakeChild(ReadOnlySpan<char> arr, int[] runs)
         {
@@ -116,43 +109,35 @@ public sealed partial class Day_12 : BaseDay
                 return null;
 
             // Can it be simplified?
-            var (RunLen, PrefixLen) = StartRun(arr);
-            if (RunLen > 0)
+            var (runLen, prefixLen) = StartRun(arr);
+            if (runLen > 0)
             {
-                if (RunLen == runs[0])
+                if (runLen == runs[0])
                 {
                     // Shorten
-                    var newRuns = new int[runs.Length - 1];
-                    Array.Copy(runs, 1, newRuns, 0, newRuns.Length);
-                    var newMap = arr[PrefixLen..];
-                    return new Spring([.. newMap], newRuns);
+                    var newRuns = runs[1..];
+                    var newMap = arr[prefixLen..];
+                    return new Spring(newMap.ToImmutableArray(), newRuns);
                 }
-                else
-                {
-                    return null;
-                }
+                return null;
             }
-            (RunLen, var SuffixLen) = EndRun(arr);
-            if (RunLen > 0)
+            (runLen, var suffixLen) = EndRun(arr);
+            if (runLen > 0)
             {
-                if (RunLen == runs.Last())
+                if (runLen == runs[^1])
                 {
                     // Shorten
-                    var newRuns = new int[runs.Length - 1];
-                    Array.Copy(runs, 0, newRuns, 0, newRuns.Length);
-                    var newMap = arr[..^SuffixLen];
-                    return new Spring([.. newMap], newRuns);
+                    var newRuns = runs[..^1];
+                    var newMap = arr[..^suffixLen];
+                    return new Spring(newMap.ToImmutableArray(), newRuns);
                 }
-                else
-                {
-                    return null;
-                }
+                return null;
             }
             var dotPrefix = arr.IndexOfAnyExcept('.');
             if (dotPrefix > 1)
                 arr = arr.Slice(dotPrefix - 1, arr.Length - dotPrefix + 1);
 
-            return new Spring([.. arr], runs);
+            return new Spring(arr.ToImmutableArray(), runs);
         }
     }
 
@@ -174,8 +159,8 @@ public sealed partial class Day_12 : BaseDay
 
     private static (int RunLen, int PrefixLen) StartRun(ReadOnlySpan<char> s)
     {
-        var start = s.IndexOf("#");
-        var q = s.IndexOf("?");
+        var start = s.IndexOf('#');
+        var q = s.IndexOf('?');
         if (start == -1 || (q > -1 && q < start))
             return (0, -1);
         var length = s[start..].IndexOfAny('?', '.');
@@ -184,8 +169,8 @@ public sealed partial class Day_12 : BaseDay
 
     private static (int RunLen, int SuffixLen) EndRun(ReadOnlySpan<char> s)
     {
-        var end = s.LastIndexOf("#");
-        if (end == -1 || s.LastIndexOf("?") > end)
+        var end = s.LastIndexOf('#');
+        if (end == -1 || s.LastIndexOf('?') > end)
             return (0, -1);
         var start = s[..end].LastIndexOfAny('?', '.');
         return s[start] == '.' ? (end - start, s.Length - start - 1) : (0, -1);

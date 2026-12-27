@@ -1,22 +1,18 @@
-﻿using Core;
-
-using Spectre.Console;
-
 using System.Drawing;
+using Core;
 
 namespace AoC_2023.Days;
 
-public sealed partial class Day_23 : BaseDay
+public sealed class Day_23 : BaseDay
 {
     private readonly FiniteGrid2D<char> _grid;
     private readonly Point _start;
     private readonly Point _target;
-    private Dictionary<Point, List<(Point other, int distance)>> _nodes = new();
+    private readonly Dictionary<Point, List<(Point other, int distance)>> _nodes = new();
 
     public Day_23()
     {
-        var input = File.ReadAllLines(InputFilePath);
-        _grid = new FiniteGrid2D<char>(input);
+        _grid = Grid2D.FromFile(InputFilePath);
         _start = new Point(1, 0);
         _target = _grid.BottomRight.MoveBy(-1, 0);
         _nodes.Add(_start, []);
@@ -43,10 +39,10 @@ public sealed partial class Day_23 : BaseDay
 
             _nodes[node].AddRange(longestPerTarget);
 
-            IEnumerable<Point> ExpandUntilNode(Point point) 
-                => _nodes.ContainsKey(point) && point != node 
-                ? Array.Empty<Point>() 
-                : Expand2(point);
+            IEnumerable<Point> ExpandUntilNode(Point point)
+                => _nodes.ContainsKey(point) && point != node
+                    ? []
+                    : Expand2(point);
         }
         var nodes = _nodes.Keys.ToList();
         var neighbors = nodes.SelectList(it => _nodes[it].SelectList(x => (byte)nodes.IndexOf(x.other)));
@@ -62,26 +58,25 @@ public sealed partial class Day_23 : BaseDay
             var steps = 0;
             foreach (var (l, r) in p.Steps.PairwiseWithOverlap())
             {
-                var left = nodes[l];
-                steps += _nodes[left].First(it => it.other == nodes[r]).distance;
+                steps += _nodes[nodes[l]].First(it => it.other == nodes[r]).distance;
             }
             return steps;
         }
     }
 
-    private void Dfs(List<Point> path, Point p, Func<Point, bool> predicte, List<List<Point>> results)
+    private void Dfs(List<Point> path, Point p, Func<Point, bool> predicate, List<List<Point>> results)
     {
         path.Add(p);
-        if (predicte(p))
+        if (predicate(p))
         {
-            results.Add([.. path]);
+            results.Add(path.ToList());
         }
 
         var neighbors = Expand2(p).ToList();
         neighbors.RemoveAll(n => _grid[n] == '#');
         if (neighbors.Count > 2)
         {
-            _nodes[p] = new List<(Point, int)>();
+            _nodes[p] = [];
         }
         if ("<>^v".Contains(_grid[p]))
         {
@@ -91,35 +86,9 @@ public sealed partial class Day_23 : BaseDay
         foreach (var neighbor in neighbors)
         {
             if (!path.Contains(neighbor))
-                Dfs(path, neighbor, predicte, results);
+                Dfs(path, neighbor, predicate, results);
         }
         path.Remove(p);
-    }
-
-    private void Dfs2(Point start, Func<Point, bool> predicate, List<List<Point>> results)
-    {
-        var work = new Stack<(Point p, HashSet<Point> path)>();
-        work.Push((start, []));
-
-        while (work.TryPop(out var current))
-        {
-            current.path.Add(current.p);
-            if (predicate(current.p))
-            {
-                results.Add(current.path.ToList());
-                continue;
-            }
-
-            var n = Expand2(current.p).ToList();
-            n.RemoveAll(p => _grid[p] == '#' || current.path.Contains(p));
-
-            foreach (var later in n.Skip(1))
-            {
-                work.Push((later, [.. current.path]));
-            }
-            if (n.Count > 0)
-                work.Push((n[0], current.path));
-        }
     }
 
     private IEnumerable<Point> Expand2(Point point)
@@ -127,7 +96,6 @@ public sealed partial class Day_23 : BaseDay
         var tile = _grid[point];
         if (tile != '#')
             return _grid.Get4NeighborsOf(point);
-        else
-            return Array.Empty<Point>();
+        return [];
     }
 }

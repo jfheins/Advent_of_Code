@@ -1,66 +1,58 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using System.Drawing;
 using Core;
 
-namespace AoC_2015.Days
+namespace AoC_2015.Days;
+
+public sealed class Day_03 : BaseDay
 {
-    public class Day_03 : BaseDay
+    private readonly Direction[] _input;
+
+    public Day_03()
     {
-        private readonly Direction[] _input;
+        _input = File.ReadAllText(InputFilePath).Select(c => c.Parse()).ToArray();
+    }
 
-        public Day_03()
+    public override async ValueTask<string> Solve_1()
+    {
+        var currentPos = new Point(0, 0);
+        var positions = new List<Point> { currentPos };
+
+        foreach (var dir in _input)
         {
-            _input = File.ReadAllText(InputFilePath).Select(c => c switch
-            {
-                '>' => Direction.Right,
-                '^' => Direction.Up,
-                '<' => Direction.Left,
-                'v' => Direction.Down,
-                _ => throw new ArgumentOutOfRangeException(nameof(c), c, null),
-            }).ToArray();
+            currentPos = currentPos.MoveTo(dir);
+            positions.Add(currentPos);
         }
+        return new HashSet<Point>(positions).Count.ToString();
+    }
 
-        public override async ValueTask<string> Solve_1()
-        {
-            var currentPos = new Point(0, 0);
-            var positions = new List<Point> { currentPos };
+    public override async ValueTask<string> Solve_2()
+    {
+        var emptyList = ImmutableList.Create(new Point(0, 0));
 
-            foreach (var dir in _input)
-            {
-                currentPos += dir.ToSize();
-                positions.Add(currentPos);
-            }
-            return new HashSet<Point>(positions).Count.ToString();
-        }
+        // Funktional, aber schlechte performance
+        var santasHouses = _input.StepBy(2)
+            .Aggregate(emptyList, (list, dir) => list.Add(list.Last().MoveTo(dir)));
 
-        public override async ValueTask<string> Solve_2()
-        {
-            var emptyList = ImmutableList.Create(new Point(0, 0));
+        var roboSantasHouses = _input.StepBy(2, 1)
+            .Aggregate(emptyList, (list, dir) => list.Add(list.Last().MoveTo(dir)));
 
-            // Funktional, aber schlechte performance
-            var santasHouses = _input.StepBy(2)
-                .Aggregate(emptyList, (list, dir) => list.Add(list.Last() + dir.ToSize()));
+        var allHouses = new HashSet<Point>(santasHouses);
+        allHouses.UnionWith(roboSantasHouses);
 
-            var roboSantasHouses = _input.StepBy(2, 1)
-                .Aggregate(emptyList, (list, dir) => list.Add(list.Last() + dir.ToSize()));
+        return allHouses.Count.ToString();
 
-            var allHouses = new HashSet<Point>(santasHouses);
-            allHouses.UnionWith(roboSantasHouses);
-
-            return allHouses.Count.ToString();
-
-            //foreach (var dir in _input.StepBy(2))
-            //{
-            //    currentPos += dir.ToSize();
-            //    positions.Add(currentPos);
-            //}
-            //currentPos = new Point(0, 0);
-            //foreach (var dir in _input.StepBy(2, 1))
-            //{
-            //    currentPos += dir.ToSize();
-            //    positions.Add(currentPos);
-            //}
-            //return new HashSet<Point>(positions).Count.ToString();
-        }
+        //foreach (var dir in _input.StepBy(2))
+        //{
+        //    currentPos += dir.ToSize();
+        //    positions.Add(currentPos);
+        //}
+        //currentPos = new Point(0, 0);
+        //foreach (var dir in _input.StepBy(2, 1))
+        //{
+        //    currentPos += dir.ToSize();
+        //    positions.Add(currentPos);
+        //}
+        //return new HashSet<Point>(positions).Count.ToString();
     }
 }

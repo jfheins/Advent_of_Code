@@ -45,12 +45,11 @@ public sealed class Day_12 : BaseDay
         var rooms = ParseRooms(_lines);
         var root = Profiles(rooms, Depth)[RootRoom];
         return root.LeftToRight.ToString();
-
     }
 
-    public override ValueTask<string> Solve_2()
+    public override async ValueTask<string> Solve_2()
     {
-        return ValueTask.FromResult("-");
+        return "-";
     }
 
     // ---------------------------------------------------------------- parsing
@@ -68,11 +67,11 @@ public sealed class Day_12 : BaseDay
             Debug.Assert(letters.Count == maze.Count
                          && letters.All(l => l.Length == letters.Count)
                          && maze.All(l => l.Length == maze.Count && l.All(c => c is '#' or '.')),
-                         "expected a square letter grid followed by a square maze of '#' and '.' of the same size");
+                "expected a square letter grid followed by a square maze of '#' and '.' of the same size");
 
-            char name = match.Groups[1].Value[0];
+            var name = match.Groups[1].Value[0];
             var room = new Room(name, new FiniteGrid2D<char>(letters), new FiniteGrid2D<char>(maze));
-            int size = room.Maze.Width;
+            var size = room.Maze.Width;
             if (size % 2 == 0)
                 throw new InvalidDataException($"Room '{name}': expected an odd size, got {size}");
 
@@ -81,7 +80,7 @@ public sealed class Day_12 : BaseDay
             foreach (var cell in room.Maze)
             {
                 var p = cell.pos;
-                bool border = p.X == 0 || p.Y == 0 || p.X == size - 1 || p.Y == size - 1;
+                var border = p.X == 0 || p.Y == 0 || p.X == size - 1 || p.Y == size - 1;
                 if (border && cell.value == '.' != openings.Contains(p))
                     throw new InvalidDataException($"Room '{name}': the border must be closed except for the four middle openings");
             }
@@ -95,7 +94,7 @@ public sealed class Day_12 : BaseDay
     private static Dictionary<char, Profile> Profiles(Dictionary<char, Room> rooms, int depth)
     {
         Dictionary<char, Profile>? previous = null;
-        for (int layer = 1; layer <= depth; layer++)
+        for (var layer = 1; layer <= depth; layer++)
         {
             var below = previous;
             previous = rooms.ToDictionary(r => r.Key, r => Build(r.Value, layer == 1, below));
@@ -105,10 +104,11 @@ public sealed class Day_12 : BaseDay
 
     private static Profile Build(Room room, bool mundane, Dictionary<char, Profile>? below)
     {
-        int size = room.Maze.Width;
+        var size = room.Maze.Width;
 
         // mundane: the maze decides, the cells are tiles. Recursive: every cell is a room named by the letter.
         bool Passable(Point p) => !mundane || room.Maze[p] == '.';
+
         Profile ChildAt(Point p)
         {
             if (mundane) return Tile;
@@ -134,13 +134,13 @@ public sealed class Day_12 : BaseDay
 
         // start anywhere in the left column: standing in the child, on the way out through any of its sides
         var sources = new List<(Node node, long cost)>();
-        for (int y = 0; y < size; y++)
+        for (var y = 0; y < size; y++)
         {
             var p = new Point(0, y);
             if (!Passable(p)) continue;
             foreach (var to in Directions.All4)
             {
-                long cost = ChildAt(p).FromLeft[(int)to];
+                var cost = ChildAt(p).FromLeft[(int)to];
                 if (cost < Unreachable)
                     sources.Add((new Node(0, y, to, true), cost));
             }
@@ -170,7 +170,7 @@ public sealed class Day_12 : BaseDay
                     var through = ChildAt(pos).Edge;
                     foreach (var to in Directions.All4)
                     {
-                        long inside = through[(int)current.Side, (int)to];
+                        var inside = through[(int)current.Side, (int)to];
                         if (inside < Unreachable)
                             Relax(current with { Side = to, Exit = true }, distance + inside);
                     }
@@ -205,11 +205,11 @@ public sealed class Day_12 : BaseDay
         // cheapest way to end on an empty tile of the right column: enter a cell there, then use its ToRight
         long ReachRight(Dictionary<Node, long> dist)
         {
-            long best = Unreachable;
+            var best = Unreachable;
             foreach (var (node, cost) in dist)
             {
                 if (node.Exit || node.X != size - 1) continue;
-                long rest = ChildAt(new Point(node.X, node.Y)).ToRight[(int)node.Side];
+                var rest = ChildAt(new Point(node.X, node.Y)).ToRight[(int)node.Side];
                 if (rest < Unreachable)
                     best = Math.Min(best, cost + rest);
             }
@@ -218,7 +218,8 @@ public sealed class Day_12 : BaseDay
     }
 
     /// The cell of a room's border that is open on the given side (middle of that border).
-    private static Point Opening(Direction side, int size) => side switch {
+    private static Point Opening(Direction side, int size) => side switch
+    {
         Direction.Left => new Point(0, size / 2),
         Direction.Up => new Point(size / 2, 0),
         Direction.Right => new Point(size - 1, size / 2),

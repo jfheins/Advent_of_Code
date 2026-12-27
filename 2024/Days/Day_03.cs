@@ -1,5 +1,5 @@
-﻿using Core;
 using System.Text.RegularExpressions;
+using Core;
 
 namespace AoC_2024.Days;
 
@@ -15,7 +15,7 @@ public sealed partial class Day_03 : BaseDay
     [GeneratedRegex(@"mul\([0-9]{1,3},[0-9]{1,3}\)")]
     private static partial Regex Part1Regex();
 
-    public override ValueTask<string> Solve_1()
+    public override async ValueTask<string> Solve_1()
     {
         long res = 0;
         foreach (var match in Part1Regex().EnumerateMatches(_input))
@@ -23,13 +23,13 @@ public sealed partial class Day_03 : BaseDay
             res += _input.AsSpan(match).ParseInts(2).Product();
         }
 
-        return ValueTask.FromResult(res.ToString());
+        return res.ToString();
     }
 
     [GeneratedRegex(@"mul\([0-9]{1,3},[0-9]{1,3}\)|do\(\)|don't\(\)")]
     private static partial Regex Part2Regex();
 
-    public override ValueTask<string> Solve_2()
+    public override async ValueTask<string> Solve_2()
     {
         long res = 0;
         var active = true;
@@ -44,6 +44,6 @@ public sealed partial class Day_03 : BaseDay
                 res += instruction.ParseInts(2).Product();
         }
 
-        return ValueTask.FromResult(res.ToString());
+        return res.ToString();
     }
 }

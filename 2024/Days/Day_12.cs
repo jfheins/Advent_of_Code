@@ -1,6 +1,5 @@
-﻿using System.Drawing;
+using System.Drawing;
 using Core;
-using Size = System.Drawing.Size;
 
 namespace AoC_2024.Days;
 
@@ -87,7 +86,7 @@ public sealed class Day_12 : BaseDay
             return [upper, right, lower, left];
         }
     }
-    
+
     private static void CombineCoLinearEdges(List<Edge> edges)
     {
         bool combined;
@@ -115,7 +114,7 @@ public sealed class Day_12 : BaseDay
     {
         public Edge Opposite() => new(Dest, Src);
 
-        public Size Direction => new(Dest.Minus(Src));
+        private Size Direction => new(Dest.Minus(Src));
 
         public bool CanBeCombined(Edge other)
         {

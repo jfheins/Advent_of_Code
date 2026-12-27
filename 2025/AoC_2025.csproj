@@ -1,23 +1,24 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <OutputType>Exe</OutputType>
-    </PropertyGroup>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
 
-    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-      <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
-    </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+  </PropertyGroup>
 
-    <ItemGroup>
-        <PackageReference Include="AoCHelper" />
-        <PackageReference Include="Flurl.Http" />
-        <PackageReference Include="Google.OrTools" />
-        <PackageReference Include="morelinq" />
-        <PackageReference Include="Newtonsoft.Json" />
-        <PackageReference Include="NoAlloq" />
-    </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AoCHelper" />
+    <PackageReference Include="Flurl.Http" />
+    <PackageReference Include="Google.OrTools" />
+    <PackageReference Include="morelinq" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="NoAlloq" />
+  </ItemGroup>
 
-    <ItemGroup>
-        <ProjectReference Include="..\Core\Core\Core.csproj" />
-    </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core\Core.csproj" />
+  </ItemGroup>
+
 </Project>

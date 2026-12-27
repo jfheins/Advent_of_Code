@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2025.Days;
 
@@ -13,13 +13,7 @@ public sealed class Day_02 : BaseDay
     {
         _input = File.ReadAllText(InputFilePath)
             .Split(",")
-            .SelectArray(ParseRange);
-
-        LongInterval ParseRange(string range)
-        {
-            var ends = range.Split("-").SelectArray(long.Parse);
-            return LongInterval.FromInclusiveEnd(ends[0], ends[1]);
-        }
+            .SelectArray(range => LongInterval.ParseInclusive(range));
     }
 
     /// <summary>
@@ -30,12 +24,12 @@ public sealed class Day_02 : BaseDay
     {
         var startDigits = interval.Start.DigitCount();
         var endDigits = (interval.End - 1).DigitCount();
-        
+
         var boundaries = Enumerable.Range(startDigits, endDigits - startDigits)
             .Select(Pow10)
             .Prepend(interval.Start)
             .Append(interval.End);
-        
+
         return boundaries.PairwiseWithOverlap()
             .Select2((start, end) => new LongInterval(start, end));
     }
@@ -76,7 +70,6 @@ public sealed class Day_02 : BaseDay
         { 10, [1, 2, 5] },
     };
 
-
     /// <summary>
     /// Part 1: Finds IDs with repeating patterns where the pattern length is half the total digits.
     /// Only processes even-length numbers (e.g., 1212, 123123).
@@ -86,7 +79,7 @@ public sealed class Day_02 : BaseDay
         var length = interval.Start.DigitCount();
         return length % 2 > 0 ? [] : EnumerateInvalidIds(interval, [length / 2]);
     }
-    
+
     /// <summary>
     /// Part 2: Finds IDs with any repeating pattern based on the PatternLengths lookup.
     /// </summary>
@@ -116,7 +109,7 @@ public sealed class Day_02 : BaseDay
             var patternEnd = int.Parse(endStr[..patternLength]);
             var repetitions = digitCount / patternLength;
             var multiplier = Pow10(patternLength);
-            
+
             for (var pattern = patternStart; pattern <= patternEnd; pattern++)
             {
                 var id = BuildRepeatingId(pattern, repetitions, multiplier);

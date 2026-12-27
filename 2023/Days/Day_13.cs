@@ -1,80 +1,73 @@
-﻿using Core;
-
-using static MoreLinq.Extensions.SplitExtension;
+using Core;
 
 namespace AoC_2023.Days;
 
-public sealed partial class Day_13 : BaseDay
+public sealed class Day_13 : BaseDay
 {
-    private readonly string[] _input;
+    private readonly List<FiniteGrid2D<char>> _grids;
 
     public Day_13()
     {
-        _input = File.ReadAllLines(InputFilePath);
+        _grids = File.ReadAllLines(InputFilePath).SplitBy("").SelectList(block => new FiniteGrid2D<char>(block));
     }
 
     public override async ValueTask<string> Solve_1()
     {
-        var grids = _input.AsEnumerable().Split("").SelectList(block => new FiniteGrid2D<char>(block));
         var res = 0L;
-        foreach (var grid in grids)
+        foreach (var grid in _grids)
         {
-            res += TestVert(grid) + 100*TestHorz(grid);
+            res += TestVert(grid) + 100 * TestHorz(grid);
         }
         return res.ToString();
     }
 
     private int TestVert(FiniteGrid2D<char> grid)
     {
-        var c = grid.AllCols('.').PairwiseWithOverlap().Where(t => t.Item1.cells.Count(x => x == '#') == t.Item2.cells.Count(x => x == '#'))
+        var candidates = grid.AllCols('.').PairwiseWithOverlap()
+            .Where(t => t.Item1.cells.Count(x => x == '#') == t.Item2.cells.Count(x => x == '#'))
             .Select(t => (t.Item1.x, t.Item2.x)).ToList();
 
-        return c.Any() ? c.Max(TestCand) : 0;
-
+        return candidates.Count != 0 ? candidates.Max(TestCand) : 0;
 
         int TestCand((int, int) c)
         {
-            var ismatch = true;
+            var isMatch = true;
             var (l, r) = c;
-            while(l >= grid.Bounds.Left && r < grid.Bounds.Right)
+            while (l >= grid.Bounds.Left && r < grid.Bounds.Right)
             {
-                ismatch = ismatch && grid.GetCol(l, '.').SequenceEqual(grid.GetCol(r, '.'));
+                isMatch = isMatch && grid.GetCol(l, '.').SequenceEqual(grid.GetCol(r, '.'));
                 l--;
                 r++;
             }
-            return ismatch ? c.Item1+1 : 0;
+            return isMatch ? c.Item1 + 1 : 0;
         }
     }
 
     private int TestHorz(FiniteGrid2D<char> grid)
     {
-        //var c = grid.AllRows('.').Pairwise().Where(t => t.Item1.cells.Count(x => x == '#') == t.Item2.cells.Count(x => x == '#'))
-        //    .Select(t => (t.Item1.y, t.Item2.y)).ToList();
+        var counts = grid.AllRows('.').SelectList(x => (x.y, count: x.cells.Count(y => y == '#')));
+        var candidates = counts.PairwiseWithOverlap().Where(x => x.Item1.count == x.Item2.count).SelectList(it => (it.Item1.y, it.Item2.y));
 
-        var cc = grid.AllRows('.').SelectList(x => (x.y, count: x.cells.Count(y => y == '#')));
-        var c = cc.PairwiseWithOverlap().Where(x => x.Item1.count == x.Item2.count).SelectList(it => (it.Item1.y, it.Item2.y));
-
-        return c.Count != 0 ? c.Max(TestCand) : 0;
+        return candidates.Count != 0 ? candidates.Max(TestCand) : 0;
 
         int TestCand((int, int) c)
         {
-            var ismatch = true;
+            var isMatch = true;
             var (t, b) = c;
             while (t >= grid.Bounds.Top && b < grid.Bounds.Bottom)
             {
-                ismatch = ismatch && grid.GetRow(t, '.').SequenceEqual(grid.GetRow(b, '.'));
+                isMatch = isMatch && grid.GetRow(t, '.').SequenceEqual(grid.GetRow(b, '.'));
                 t--;
                 b++;
             }
-            return ismatch ? c.Item1+1 : 0;
+            return isMatch ? c.Item1 + 1 : 0;
         }
     }
 
     public override async ValueTask<string> Solve_2()
     {
-        var grids = _input.AsEnumerable().Split("").SelectList(block => new FiniteGrid2D<char>(block));
         var res = 0L;
-        foreach (var grid in grids)
+        foreach (var grid in _grids)
         {
             res += TestVert2(grid) + 100 * TestHorz2(grid);
         }
@@ -83,12 +76,11 @@ public sealed partial class Day_13 : BaseDay
 
     private int TestVert2(FiniteGrid2D<char> grid)
     {
-        var c = grid.AllCols('.').PairwiseWithOverlap()
-            .Where(t => Math.Abs( t.Item1.cells.Count(x => x == '#') - t.Item2.cells.Count(x => x == '#')) < 2)
+        var candidates = grid.AllCols('.').PairwiseWithOverlap()
+            .Where(t => Math.Abs(t.Item1.cells.Count(x => x == '#') - t.Item2.cells.Count(x => x == '#')) < 2)
             .Select(t => (t.Item1.x, t.Item2.x)).ToList();
 
-        return c.Any() ? c.Max(TestCand) : 0;
-
+        return candidates.Count != 0 ? candidates.Max(TestCand) : 0;
 
         int TestCand((int, int) c)
         {
@@ -111,15 +103,12 @@ public sealed partial class Day_13 : BaseDay
 
     private int TestHorz2(FiniteGrid2D<char> grid)
     {
-        //var c = grid.AllRows('.').Pairwise().Where(t => t.Item1.cells.Count(x => x == '#') == t.Item2.cells.Count(x => x == '#'))
-        //    .Select(t => (t.Item1.y, t.Item2.y)).ToList();
-
-        var cc = grid.AllRows('.').SelectList(x => (x.y, count: x.cells.Count(y => y == '#')));
-        var c = cc.PairwiseWithOverlap()
+        var counts = grid.AllRows('.').SelectList(x => (x.y, count: x.cells.Count(y => y == '#')));
+        var candidates = counts.PairwiseWithOverlap()
             .Where(t => Math.Abs(t.Item1.count - t.Item2.count) < 2)
             .SelectList(it => (it.Item1.y, it.Item2.y));
 
-        return c.Count != 0 ? c.Max(TestCand) : 0;
+        return candidates.Count != 0 ? candidates.Max(TestCand) : 0;
 
         int TestCand((int, int) c)
         {

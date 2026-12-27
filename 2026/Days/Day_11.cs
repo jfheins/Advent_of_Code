@@ -8,11 +8,13 @@ public sealed class Day_11 : BaseDay
     private const long PiItemNumber = 2026;
 
     private enum Op : byte { Add, SubtractFrom }
+
     private enum Condition : byte { None, GreaterThan, LessThan }
 
     private readonly record struct Instruction(Op Op, long X, Condition Condition, long Y)
     {
-        public bool ConditionMatches(long acc) => Condition switch {
+        public bool ConditionMatches(long acc) => Condition switch
+        {
             Condition.None => true,
             Condition.GreaterThan => acc > Y,
             Condition.LessThan => acc < Y,
@@ -25,7 +27,8 @@ public sealed class Day_11 : BaseDay
             ? new LongInterval(X - accRange.End + 1, X - accRange.Start + 1)
             : new LongInterval(accRange.Start - X, accRange.End - X);
 
-        public LongInterval? FilterByCondition(LongInterval accRange, bool match) => (Condition, match) switch {
+        public LongInterval? FilterByCondition(LongInterval accRange, bool match) => (Condition, match) switch
+        {
             (Condition.GreaterThan, true) => LongInterval.Create(Math.Max(accRange.Start, Y + 1), accRange.End),
             (Condition.GreaterThan, false) => LongInterval.Create(accRange.Start, Math.Min(accRange.End, Y + 1)),
             (Condition.LessThan, true) => LongInterval.Create(accRange.Start, Math.Min(accRange.End, Y)),
@@ -41,7 +44,7 @@ public sealed class Day_11 : BaseDay
         _program = File.ReadAllLines(InputFilePath).SelectArray(ParseInstruction);
     }
 
-    public override ValueTask<string> Solve_1()
+    public override async ValueTask<string> Solve_1()
     {
         var acc = PiItemNumber;
 
@@ -51,10 +54,10 @@ public sealed class Day_11 : BaseDay
                 acc = instruction.Execute(acc);
         }
 
-        return ValueTask.FromResult(acc.ToString());
+        return acc.ToString();
     }
 
-    public override ValueTask<string> Solve_2()
+    public override async ValueTask<string> Solve_2()
     {
         var accRanges = new List<LongInterval> { LongInterval.FromStartAndLength(PiItemNumber, 1) };
         var previousRanges = new List<LongInterval>();
@@ -86,7 +89,7 @@ public sealed class Day_11 : BaseDay
             (accRanges, previousRanges) = (previousRanges, accRanges);
         }
 
-        return ValueTask.FromResult(accRanges.Sum(range => range.Length).ToString());
+        return accRanges.Sum(range => range.Length).ToString();
     }
 
     private static void ReverseConditional(Instruction instruction, List<LongInterval> accRanges, List<LongInterval> output)
@@ -161,7 +164,8 @@ public sealed class Day_11 : BaseDay
         var expr = parts[0].Split(' ').AsSpan();
         Debug.Assert(expr.Length == 5 && expr[0] == "acc" && expr[1] == "=");
 
-        var (op, x) = expr[2..] switch {
+        var (op, x) = expr[2..] switch
+        {
             ["acc", "+", var lit] => (Op.Add, long.Parse(lit)),
             [var lit, "-", "acc"] => (Op.SubtractFrom, long.Parse(lit)),
             _ => throw new NotImplementedException()
@@ -172,7 +176,8 @@ public sealed class Day_11 : BaseDay
 
         var cond = parts[1].Split(' ');
         Debug.Assert(cond.Length == 3 && cond[0] == "acc");
-        var condition = cond[1] switch {
+        var condition = cond[1] switch
+        {
             ">" => Condition.GreaterThan,
             "<" => Condition.LessThan,
             _ => throw new NotImplementedException()

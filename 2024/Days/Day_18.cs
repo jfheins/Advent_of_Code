@@ -1,5 +1,5 @@
-﻿using Core;
 using System.Drawing;
+using Core;
 
 namespace AoC_2024.Days;
 
@@ -24,7 +24,7 @@ public sealed class Day_18 : BaseDay
 
     public override async ValueTask<string> Solve_1()
     {
-        for (var i = 0; i < Part1Cutoff; i++) 
+        for (var i = 0; i < Part1Cutoff; i++)
             AddByte(i);
 
         return FindPath()!.Value.ToString();

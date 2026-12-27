@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2024.Days;
 
@@ -60,6 +60,7 @@ public sealed class Day_07 : BaseDay
 
     private static long Addition(long a, long b) => a + b;
     private static long Multiplication(long a, long b) => a * b;
+
     private static long Concatenation(long a, long b)
         => b switch
         {

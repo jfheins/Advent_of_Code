@@ -1,5 +1,5 @@
-﻿using Core;
 using System.Text.RegularExpressions;
+using Core;
 
 namespace AoC_2023.Days;
 
@@ -23,10 +23,10 @@ public sealed partial class Day_02 : BaseDay
 
         return new Game(id, GetMax(r), GetMax(g), GetMax(b));
 
-        static int GetMax(IReadOnlyList<Match> m) => m.Max(m => int.Parse(m.Value));
+        static int GetMax(IReadOnlyList<Match> matches) => matches.Max(m => int.Parse(m.Value));
     }
 
-    record Game(int Id, int MaxRed, int MaxGreen, int MaxBlue)
+    private record Game(int Id, int MaxRed, int MaxGreen, int MaxBlue)
     {
         public long Power => MaxRed * MaxGreen * MaxBlue;
     }
@@ -35,7 +35,7 @@ public sealed partial class Day_02 : BaseDay
     {
         return _input.Where(IsValid).Sum(it => it.Id).ToString();
 
-        static bool IsValid(Game g) => g.MaxRed <= 12 && g.MaxGreen <= 13 && g.MaxBlue <= 14;
+        static bool IsValid(Game g) => g is { MaxRed: <= 12, MaxGreen: <= 13, MaxBlue: <= 14 };
     }
 
     public override async ValueTask<string> Solve_2()
@@ -45,8 +45,10 @@ public sealed partial class Day_02 : BaseDay
 
     [GeneratedRegex(@"\d+(?= red)")]
     private static partial Regex RedRegex();
+
     [GeneratedRegex(@"\d+(?= green)")]
     private static partial Regex GreenRegex();
+
     [GeneratedRegex(@"\d+(?= blue)")]
     private static partial Regex BlueRegex();
 }

@@ -1,10 +1,8 @@
-﻿using Core;
-
-using Spectre.Console;
+using Core;
 
 namespace AoC_2023.Days;
 
-public sealed partial class Day_06 : BaseDay
+public sealed class Day_06 : BaseDay
 {
     private readonly string[] _input;
 
@@ -17,7 +15,7 @@ public sealed partial class Day_06 : BaseDay
     {
         IEnumerable<(int Time, int RecordDist)> races =
             _input[0].ParseInts().Zip(_input[1].ParseInts());
-        
+
         return races
             .Select(t => WinningHoldTimes(t.Time, t.RecordDist).Length)
             .Product().ToString();

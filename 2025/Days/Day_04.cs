@@ -1,10 +1,9 @@
-﻿using Core;
-using System.Linq;
 using System.Drawing;
+using Core;
 
 namespace AoC_2025.Days;
 
-public sealed partial class Day_04 : BaseDay
+public sealed class Day_04 : BaseDay
 {
     private readonly string[] _input;
 
@@ -42,8 +41,7 @@ public sealed partial class Day_04 : BaseDay
 
             removable = GetRemovable();
         }
-        
-        
+
         return removed.ToString();
 
         IReadOnlyCollection<Point> GetRemovable()

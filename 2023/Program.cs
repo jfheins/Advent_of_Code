@@ -1,16 +1,10 @@
-﻿
-
-using AoC_2023.Days;
-
 using AoCHelper;
-
-using System.Reflection;
 
 namespace AoC_2023;
 
-static class Program
+internal static class Program
 {
-    static async Task Main()
+    private static async Task Main()
     {
         await Solver.SolveAll(c =>
         {

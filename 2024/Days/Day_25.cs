@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Core;
 using static MoreLinq.Extensions.TransposeExtension;
 
@@ -15,7 +15,6 @@ public sealed class Day_25 : BaseDay
 
     public override async ValueTask<string> Solve_1()
     {
-        // var grid = new FiniteGrid2D<char>(_input);
         var grids = _input.SplitBy("");
 
         var keys = new List<int[]>();
@@ -38,7 +37,7 @@ public sealed class Day_25 : BaseDay
 
         var fit = locks.Sum(l => keys.Count(k => KindaFits(k, l)));
         return fit.ToString();
-        
+
         bool KindaFits(int[] key, int[] l)
         {
             Debug.Assert(key.Length == 5);

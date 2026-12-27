@@ -1,13 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <ImplicitUsings>disable</ImplicitUsings>
     <OutputType>Exe</OutputType>
-    <RootNamespace>AoC_2020</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AoCHelper" VersionOverride="0.14.0" />
+    <PackageReference Include="AoCHelper" />
     <PackageReference Include="morelinq" />
   </ItemGroup>
 

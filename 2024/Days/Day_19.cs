@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2024.Days;
 
@@ -23,7 +23,7 @@ public sealed class Day_19 : BaseDay
     public override async ValueTask<string> Solve_1()
     {
         _matchCache = new Dictionary<string, bool>(20_000) { { "", true } };
-        var cache =_matchCache.GetAlternateLookup<ReadOnlySpan<char>>();
+        var cache = _matchCache.GetAlternateLookup<ReadOnlySpan<char>>();
         return _designs.Count(design => IsMatch(design, cache)).ToString();
     }
 
@@ -34,7 +34,7 @@ public sealed class Day_19 : BaseDay
         var cache2 = _matchCache.GetAlternateLookup<ReadOnlySpan<char>>();
         return _designs.Sum(design => CountMatches(design, cache, cache2)).ToString();
     }
-    
+
     private bool IsMatch(ReadOnlySpan<char> design, Dictionary<string, bool>.AlternateLookup<ReadOnlySpan<char>> cache)
     {
         if (cache.ContainsKey(design))
@@ -48,8 +48,9 @@ public sealed class Day_19 : BaseDay
 
         return cache[design] = false;
     }
-    
-    private long CountMatches(ReadOnlySpan<char> design,
+
+    private long CountMatches(
+        ReadOnlySpan<char> design,
         Dictionary<string, long>.AlternateLookup<ReadOnlySpan<char>> cache,
         Dictionary<string, bool>.AlternateLookup<ReadOnlySpan<char>> canMatchCache)
     {
@@ -62,12 +63,12 @@ public sealed class Day_19 : BaseDay
         var matches = 0L;
         foreach (var t in _towels)
         {
-            if (design.StartsWith(t)) 
+            if (design.StartsWith(t))
                 matches += CountMatches(design[t.Length..], cache, canMatchCache);
         }
-        
+
         return cache[design] = matches;
-        
+
         bool IsDeadEnd(ReadOnlySpan<char> x)
             => canMatchCache.TryGetValue(x, out var m) && !m;
     }

@@ -1,82 +1,80 @@
-﻿
-namespace AoC_2022.Days
+namespace AoC_2022.Days;
+
+public sealed class Day_07 : BaseDay
 {
-    public sealed class Day_07 : BaseDay
+    private readonly string[] _input;
+    private Directory _root = new Directory("", null);
+    private IReadOnlyList<long> _folderSizes = Array.Empty<long>();
+
+    public Day_07()
     {
-        private readonly string[] _input;
-        private Directory root = new Directory("", null);
-        private IReadOnlyList<long> _folderSizes = Array.Empty<long>();
+        _input = File.ReadAllLines(InputFilePath);
+    }
 
-        public Day_07()
+    private sealed record Directory(string Name, Directory? Parent)
+    {
+        public long Size { get; private set; }
+        public ICollection<Directory> Children { get; } = new List<Directory>();
+
+        public Directory MakeChild(string name)
         {
-            _input = File.ReadAllLines(InputFilePath);
+            var item = new Directory(name, this);
+            Children.Add(item);
+            return item;
         }
 
-        private sealed record Directory(string Name, Directory? Parent)
+        private void AddToSize(long size)
         {
-            public long Size { get; private set; }
-            public ICollection<Directory> Children { get; } = new List<Directory>();
-
-            public Directory MakeChild(string name)
-            {
-                var item = new Directory(name, this);
-                Children.Add(item);
-                return item;
-            }
-
-            public void AddToSize(long size)
-            {
-                Size += size;
-                Parent?.AddToSize(size);
-            }
-
-            public void AddContent(string line)
-            {
-                var sizeStr = line[..(line.IndexOf(' '))];
-                AddToSize(long.Parse(sizeStr));
-            }
+            Size += size;
+            Parent?.AddToSize(size);
         }
 
-        public override async ValueTask<string> Solve_1()
+        public void AddContent(string line)
         {
-            Directory? current = null;
+            var sizeStr = line[..line.IndexOf(' ')];
+            AddToSize(long.Parse(sizeStr));
+        }
+    }
 
-            foreach (var line in _input)
-            {
-                if (line.StartsWith("$ cd", StringComparison.Ordinal))
-                    current = ChangeFolder(line[5..]);
-                else if (char.IsAsciiDigit(line[0]))
-                    current!.AddContent(line);
-            }
+    public override async ValueTask<string> Solve_1()
+    {
+        Directory? current = null;
 
-            _folderSizes = AllFolderSizes().ToList();
-            return _folderSizes.Where(it => it <= 100_000).Sum().ToString();
-
-            Directory ChangeFolder(string folderName)
-            {
-                if (current == null)
-                    return root = new Directory(folderName, null);
-
-                return folderName == ".." && current.Parent != null
-                    ? current.Parent
-                    : current.MakeChild(folderName);
-            }
+        foreach (var line in _input)
+        {
+            if (line.StartsWith("$ cd", StringComparison.Ordinal))
+                current = ChangeFolder(line[5..]);
+            else if (char.IsAsciiDigit(line[0]))
+                current!.AddContent(line);
         }
 
-        public override async ValueTask<string> Solve_2()
+        _folderSizes = AllFolderSizes().ToList();
+        return _folderSizes.Where(it => it <= 100_000).Sum().ToString();
+
+        Directory ChangeFolder(string folderName)
         {
-            var unusedSpace = 70000000 - root.Size;
-            var neededSpace = 30000000 - unusedSpace;
+            if (current == null)
+                return _root = new Directory(folderName, null);
 
-            return _folderSizes.Where(it => it >= neededSpace).Min().ToString();
+            return folderName == ".." && current.Parent != null
+                ? current.Parent
+                : current.MakeChild(folderName);
         }
+    }
 
-        private IEnumerable<long> AllFolderSizes()
-        {
-            return Descendants(root).Select(it => it.Size);
+    public override async ValueTask<string> Solve_2()
+    {
+        var unusedSpace = 70000000 - _root.Size;
+        var neededSpace = 30000000 - unusedSpace;
 
-            static IEnumerable<Directory> Descendants(Directory item)
-                => item.Children.SelectMany(Descendants).Prepend(item);
-        }
+        return _folderSizes.Where(it => it >= neededSpace).Min().ToString();
+    }
+
+    private IEnumerable<long> AllFolderSizes()
+    {
+        return Descendants(_root).Select(it => it.Size);
+
+        static IEnumerable<Directory> Descendants(Directory item)
+            => item.Children.SelectMany(Descendants).Prepend(item);
     }
 }

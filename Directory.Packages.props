@@ -1,6 +1,5 @@
 <Project>
-  <!-- Central package management: one version per package for the whole repo.
-       A year that needs an older major (e.g. AoCHelper) sets VersionOverride in its csproj. -->
+  <!-- Central package management: one version per package for the whole repo. -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
@@ -22,7 +21,6 @@
   <!-- Solvers & math -->
   <ItemGroup>
     <PackageVersion Include="Google.OrTools" Version="9.15.6755" />
-    <PackageVersion Include="MatrixDotNet" Version="0.0.7.3" />
   </ItemGroup>
 
   <!-- I/O: input download, JSON -->

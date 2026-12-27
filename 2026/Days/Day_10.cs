@@ -1,5 +1,4 @@
 using System.Drawing;
-using System.Numerics;
 using Core;
 
 namespace AoC_2026.Days;
@@ -19,14 +18,14 @@ public sealed class Day_10 : BaseDay
         _shelters = new Point[_grids.Length][];
     }
 
-    public override ValueTask<string> Solve_1()
+    public override async ValueTask<string> Solve_1()
     {
-        return ValueTask.FromResult(_grids.Select(MinInstructions).Product().ToString());
+        return _grids.Select(MinInstructions).Product().ToString();
     }
 
-    public override ValueTask<string> Solve_2()
+    public override async ValueTask<string> Solve_2()
     {
-        return ValueTask.FromResult(Enumerable.Range(0, _grids.Length).Select(MinBroadcasts).Product().ToString());
+        return Enumerable.Range(0, _grids.Length).Select(MinBroadcasts).Product().ToString();
     }
 
     private int MinInstructions(FiniteGrid2D<char> region, int idx)

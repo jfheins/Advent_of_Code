@@ -1,18 +1,17 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2023.Days;
 
 public sealed class Day_20 : BaseDay
 {
     private readonly string[] _input;
+    private readonly long[] _counts = new long[2];
+    private readonly Queue<(Module src, string dest, Pulse pulse)> _pulses = new(20);
 
     public Day_20()
     {
         _input = File.ReadAllLines(InputFilePath);
     }
-
-    private long[] _counts = new long[2];
-    private readonly Queue<(Module src, string dest, Pulse pulse)> _pulses = new(20);
 
     public override async ValueTask<string> Solve_1()
     {
@@ -48,8 +47,8 @@ public sealed class Day_20 : BaseDay
     private Dictionary<string, Module> BuildModules()
     {
         var modules = _input.Select(ParseLine).ToDictionary(x => x.Name);
-        modules.Add("output", new Broadcast("output", Array.Empty<string>()));
-        modules.Add("rx", new Broadcast("rx", Array.Empty<string>()));
+        modules.Add("output", new Broadcast("output", []));
+        modules.Add("rx", new Broadcast("rx", []));
         foreach (var conj in modules.Values.OfType<Conjunction>())
         {
             conj.InitSources(modules.Values.Where(it => it.Dest.Contains(conj.Name)));
@@ -66,7 +65,6 @@ public sealed class Day_20 : BaseDay
         while (_pulses.TryDequeue(out var pulse))
         {
             _counts[(int)pulse.pulse]++;
-            //Console.WriteLine(ToStr(pulse));
             var module = modules[pulse.dest];
             switch (module)
             {
@@ -91,14 +89,12 @@ public sealed class Day_20 : BaseDay
                     _pulses.Enqueue((module, dest, p));
             }
         }
-
-        // string ToStr((Module src, string dest, Pulse pulse) t) => $"{t.src.Name} ({t.pulse})=> {t.dest}";
     }
 
     private static Module ParseLine(string line)
     {
         var (name, dest) =
-            line.Split(new[] { '-', '>' }, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            line.Split(['-', '>'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                 .ToTuple2();
         var destArr = dest.Split(',', StringSplitOptions.TrimEntries);
         return line[0] switch
@@ -110,24 +106,28 @@ public sealed class Day_20 : BaseDay
         };
     }
 
-    enum Pulse
+    private enum Pulse
     {
         Low,
         High
     }
 
-    abstract record Module(string Name, string[] Dest);
+    private abstract record Module(string Name, string[] Dest);
 
-    record Broadcast(string Name, string[] Dest) : Module(Name, Dest);
+    private record Broadcast(string Name, string[] Dest) : Module(Name, Dest);
 
-    record FlipFlop(string Name, string[] Dest) : Module(Name, Dest)
+    private record FlipFlop(string Name, string[] Dest) : Module(Name, Dest)
     {
-        public bool Active { get; private set; }
+        private bool _active;
 
-        public Pulse Toggle() => (Active = !Active) == false ? Pulse.Low : Pulse.High;
+        public Pulse Toggle()
+        {
+            _active = !_active;
+            return _active ? Pulse.High : Pulse.Low;
+        }
     }
 
-    record Conjunction(string Name, string[] Dest) : Module(Name, Dest)
+    private record Conjunction(string Name, string[] Dest) : Module(Name, Dest)
     {
         public Dictionary<Module, Pulse> LastIn { get; } = new(new ByNameComparer());
 

@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2025.Days;
 
@@ -30,7 +30,7 @@ public sealed class Day_01 : BaseDay
                 var tempDial = (state.dial * sign).Modulo(100);
                 var fullTurns = Math.DivRem(tempDial + Math.Abs(change), 100, out var newDial);
                 newDial = (newDial * sign).Modulo(100);
-                
+
                 return (dial: newDial, zeroCrossings: state.zeroCrossings + fullTurns);
             })
             .zeroCrossings

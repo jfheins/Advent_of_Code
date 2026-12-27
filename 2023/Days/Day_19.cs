@@ -1,6 +1,5 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using Core;
-using static MoreLinq.Extensions.SplitExtension;
 
 namespace AoC_2023.Days;
 
@@ -11,7 +10,7 @@ public sealed class Day_19 : BaseDay
 
     public Day_19()
     {
-        var (workflows, parts) = File.ReadAllLines(InputFilePath).AsEnumerable().Split("").ToTuple2();
+        var (workflows, parts) = File.ReadAllLines(InputFilePath).SplitBy("", 2).ToTuple2();
 
         _workflows = workflows.Select(ParseWorkflow).ToDictionary(it => it.Name);
         _parts = parts.SelectList(ParsePart);
@@ -20,7 +19,7 @@ public sealed class Day_19 : BaseDay
     private static Part ParsePart(string arg)
     {
         var i = arg.ParseInts(4);
-        return new Part(new Dictionary<char, int>()
+        return new Part(new Dictionary<char, int>
         {
             { 'x', i[0] },
             { 'm', i[1] },
@@ -31,7 +30,7 @@ public sealed class Day_19 : BaseDay
 
     private static Workflow ParseWorkflow(string line)
     {
-        var parts = line.Split(new[] { '{', ',', '}' }, StringSplitOptions.RemoveEmptyEntries);
+        var parts = line.Split(['{', ',', '}'], StringSplitOptions.RemoveEmptyEntries);
         var result = new Workflow(parts[0]);
         foreach (var rule in parts.Skip(1))
         {
@@ -58,7 +57,7 @@ public sealed class Day_19 : BaseDay
 
     private record Workflow(string Name)
     {
-        public List<Rule> Rules { get; } = new();
+        public List<Rule> Rules { get; } = [];
 
         public string Process(Part part)
             => Rules.First(r => r.Matches(part)).Dest;

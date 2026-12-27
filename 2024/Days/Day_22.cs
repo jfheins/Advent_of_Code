@@ -1,11 +1,8 @@
-﻿using Core;
-using System.Linq;
-using System.Drawing;
-using System.Runtime.CompilerServices;
+using Core;
 
 namespace AoC_2024.Days;
 
-public sealed partial class Day_22 : BaseDay
+public sealed class Day_22 : BaseDay
 {
     private readonly int[] _input;
 
@@ -20,7 +17,7 @@ public sealed partial class Day_22 : BaseDay
         foreach (var line in _input)
         {
             long secret = line;
-            for (int i = 0; i < 2000; i++)
+            for (var i = 0; i < 2000; i++)
             {
                 secret = GetNextSecret(secret);
             }
@@ -37,7 +34,7 @@ public sealed partial class Day_22 : BaseDay
         {
             long secret = line;
             var secretList = new List<long> { secret };
-            for (int i = 0; i < 2000; i++)
+            for (var i = 0; i < 2000; i++)
             {
                 secret = GetNextSecret(secret);
                 secretList.Add(secret);
@@ -46,16 +43,15 @@ public sealed partial class Day_22 : BaseDay
             var prices = secretList.SelectArray(it => (int)it.Modulo(10));
             var diffs = prices.Diff().ToArray();
             var secretMap = new Dictionary<(int, int, int, int), int>();
-            for (int i = 0; i < diffs.Length-4; i++)
+            for (var i = 0; i < diffs.Length - 4; i++)
             {
-                var deltaTuple = (diffs[i], diffs[i+1], diffs[i+2], diffs[i+3]);
-                if (!secretMap.ContainsKey(deltaTuple)) 
-                    secretMap.Add(deltaTuple, prices[i+4]);
+                var deltaTuple = (diffs[i], diffs[i + 1], diffs[i + 2], diffs[i + 3]);
+                secretMap.TryAdd(deltaTuple, prices[i + 4]);
             }
             // Add the bananas of this buyer into result
             foreach (var kvp in secretMap)
             {
-                results.AddOrModify(kvp.Key, 0L, x => x+ kvp.Value);
+                results.AddOrModify(kvp.Key, 0L, x => x + kvp.Value);
             }
         }
         var maxBanana = results.Max(kvp => kvp.Value);
@@ -64,9 +60,9 @@ public sealed partial class Day_22 : BaseDay
 
     private static long GetNextSecret(long secret)
     {
-        secret = (secret * 64 ^ secret) % (16777216);
-        secret = (secret / 32 ^ secret) % (16777216);
-        secret = (secret * 2048 ^ secret) % (16777216);
+        secret = (secret * 64 ^ secret) % 16777216;
+        secret = (secret / 32 ^ secret) % 16777216;
+        secret = (secret * 2048 ^ secret) % 16777216;
         return secret;
     }
 }

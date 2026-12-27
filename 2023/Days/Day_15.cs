@@ -1,10 +1,6 @@
-﻿using Core;
-
-using MoreLinq;
-
 namespace AoC_2023.Days;
 
-public sealed partial class Day_15 : BaseDay
+public sealed class Day_15 : BaseDay
 {
     private readonly string _input;
 
@@ -15,21 +11,20 @@ public sealed partial class Day_15 : BaseDay
 
     public override async ValueTask<string> Solve_1()
     {
-        return _input.Split(['\n', ',']).Select(Hash).Sum().ToString();
+        return _input.Split('\n', ',').Select(Hash).Sum().ToString();
     }
 
     public override async ValueTask<string> Solve_2()
     {
-        var instructions = _input.Split(['\n', ',']).ToList();
-        var boxes = new List<(string label, int lens)>[256];
+        var instructions = _input.Split('\n', ',');
+        var boxes = new List<(string label, int lens)>?[256];
 
         foreach (var inst in instructions)
         {
-            var parts = inst.Split(['-', '=']);
-            var boxId = Hash(parts[0]);
+            var parts = inst.Split('-', '=');
             var label = parts[0];
-            var content = boxes[boxId] ??= [];
-            if (inst.Contains("-"))
+            var content = boxes[Hash(label)] ??= [];
+            if (inst.Contains('-'))
             {
                 content.RemoveAll(it => it.label == label);
             }
@@ -44,10 +39,10 @@ public sealed partial class Day_15 : BaseDay
         }
 
         var focusPower = 0L;
-        foreach (var box in Enumerable.Index(boxes))
+        foreach (var box in boxes.Index())
         {
             if (box.Item != null)
-                foreach (var lens in Enumerable.Index(box.Item))
+                foreach (var lens in box.Item.Index())
                 {
                     focusPower += (box.Index + 1) * (lens.Index + 1) * lens.Item.lens;
                 }
@@ -56,7 +51,7 @@ public sealed partial class Day_15 : BaseDay
         return focusPower.ToString();
     }
 
-    int Hash(string s)
+    private static int Hash(string s)
     {
         var val = 0;
         foreach (var c in s)

@@ -1,71 +1,64 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Text.RegularExpressions;
-
 using Core;
 
-namespace AoC_2020.Days
+namespace AoC_2020.Days;
+
+public sealed class Day_07 : BaseDay
 {
-    public class Day_07 : BaseDay
+    private readonly Dictionary<string, (string color, int count)[]> _contentsOf = new();
+    private readonly Dictionary<string, List<string>> _containersOf = new();
+
+    public Day_07()
     {
-        private readonly Dictionary<string, (string color, int count)[]> contentsOf = new();
-        private readonly Dictionary<string, List<string>> containersOf = new();
+        var input = File.ReadAllLines(InputFilePath);
 
-        public Day_07()
+        var containerRegex = new Regex(@"(\w+ \w+) bags contain");
+        var contentRegex = new Regex(@"(\d) (\w+ \w+) bag");
+
+        foreach (var line in input)
         {
-            var input = File.ReadAllLines(InputFilePath);
+            var container = containerRegex.Match(line).Groups[1].Value;
+            var content = contentRegex.Matches(line)
+                .Select(match => (color: match.Groups[2].Value, count: int.Parse(match.Groups[1].Value)))
+                .ToArray();
 
-            var containerRegex = new Regex(@"(\w+ \w+) bags contain");
-            var contentRegex = new Regex(@"(\d) (\w+ \w+) bag");
+            _contentsOf[container] = content;
+            foreach (var (color, _) in content)
+                _containersOf.AddToList(color, container);
+        }
+    }
 
-            foreach (var line in input)
-            {
-                var container = containerRegex.Match(line).Groups[1].Value;
-                var content = contentRegex.Matches(line).Select(match => (color: match.Groups[2].Value, count: int.Parse(match.Groups[1].Value))).ToArray();
+    public override async ValueTask<string> Solve_1()
+    {
+        var emptyList = new List<string>();
+        var search = new BreadthFirstSearch<string>(StringComparer.Ordinal, bag => _containersOf.GetValueOrDefault(bag, emptyList))
+        {
+            PerformParallelSearch = false
+        };
+        return search.FindAll("shiny gold", bag => bag != "shiny gold").Count.ToString();
+    }
 
-                contentsOf[container] = content;
-                foreach (var (color, count) in content)
-                    if (containersOf.TryGetValue(color, out var val))
-                        val.Add(container);
-                    else
-                        containersOf[color] = new List<string> { container };
-            }
+    public override async ValueTask<string> Solve_2()
+    {
+        var content = new Dictionary<string, int>();
+        var newContent = new Dictionary<string, int>();
+
+        foreach (var (color, count) in _contentsOf["shiny gold"])
+            newContent.Add(color, count);
+
+        while (newContent.Any())
+        {
+            foreach (var kvp in newContent)
+                content.AddOrModify(kvp.Key, 0, c => c + kvp.Value);
+
+            var nextItems = newContent
+                .SelectMany(bag => _contentsOf[bag.Key].Select(child => child with { count = bag.Value * child.count }))
+                .ToList();
+            newContent.Clear();
+            foreach (var (color, count) in nextItems)
+                newContent.AddOrModify(color, 0, c => c + count);
         }
 
-        public override string Solve_1()
-        {
-            var emptyList = new List<string>();
-            var search = new BreadthFirstSearch<string>(StringComparer.Ordinal, bag => containersOf.GetValueOrDefault(bag, emptyList))
-            {
-                PerformParallelSearch = false
-            };
-            return search.FindAll("shiny gold", bag => bag != "shiny gold").Count.ToString();
-        }
-
-        public override string Solve_2()
-        {
-            var content = new Dictionary<string, int>();
-            var newcontent = new Dictionary<string, int>();
-
-            foreach (var (color, count) in contentsOf["shiny gold"])
-                newcontent.Add(color, count);
-
-            while (newcontent.Any())
-            {
-                foreach (var kvp in newcontent)
-                    content.AddOrModify(kvp.Key, 0, c => c + kvp.Value);
-
-                var nextItems = newcontent
-                    .SelectMany(bag => contentsOf[bag.Key].Select(child => (child.color, count: bag.Value * child.count)))
-                    .ToList();
-                newcontent.Clear();
-                foreach (var (color, count) in nextItems)
-                    newcontent.AddOrModify(color, 0, c => c + count);
-            }
-
-            return content.Values.Sum().ToString();
-        }
+        return content.Values.Sum().ToString();
     }
 }

@@ -1,5 +1,5 @@
-﻿using Core;
 using System.Drawing;
+using Core;
 
 namespace AoC_2025.Days;
 
@@ -23,25 +23,22 @@ public sealed class Day_07 : BaseDay
         {
             foreach (var p in beams) grid[p] = '|';
 
-            var newbeams = new HashSet<Point>(beams.Capacity);
-            var splits = 0;
+            var newBeams = new HashSet<Point>(beams.Capacity);
 
-            var xx = beams.Select(it => it.MoveTo(Direction.Down)).Select(p => (p, grid.GetValueOrDefault(p, 'x')));
+            var next = beams.Select(it => it.MoveTo(Direction.Down))
+                .SelectList(p => (pos: p, value: grid.GetValueOrDefault(p, 'x')));
 
-            foreach (var beam in xx.Where(it => it.Item2 == '.'))
-                newbeams.Add(beam.p);
+            foreach (var (pos, _) in next.Where(it => it.value == '.'))
+                newBeams.Add(pos);
 
-            foreach (var (pos, _) in xx.Where(it => it.Item2 == '^'))
+            foreach (var (pos, _) in next.Where(it => it.value == '^'))
             {
-                if (newbeams.Add(pos.MoveBy(1, 0)))
-                    splits++;
-                if (newbeams.Add(pos.MoveBy(-1, 0)))
-                    splits++;
+                newBeams.Add(pos.MoveBy(1, 0));
+                newBeams.Add(pos.MoveBy(-1, 0));
+                totalSplits++;
             }
 
-            splits = xx.Count(it => it.Item2 == '^');
-            totalSplits += splits;
-            beams = newbeams.ToList();
+            beams = newBeams.ToList();
         }
 
         return totalSplits.ToString();
@@ -58,21 +55,21 @@ public sealed class Day_07 : BaseDay
         {
             foreach (var beam in beams) grid[beam.pos] = '|';
 
-            var newbeams = new Dictionary<Point, long>();
+            var newBeams = new Dictionary<Point, long>();
             foreach (var (pos, timelines) in beams)
             {
                 var next = grid.GetValueOrDefault(pos.MoveTo(Direction.Down), 'x');
                 if (next == '.')
                 {
-                    newbeams.AddOrModify(pos.MoveTo(Direction.Down), 0, count => count + timelines);
+                    newBeams.AddOrModify(pos.MoveTo(Direction.Down), 0, count => count + timelines);
                 }
 
                 if (next == '^')
                 {
                     var left = pos.MoveBy(-1, 1);
-                    newbeams.AddOrModify(left, 0, count => count + timelines);
+                    newBeams.AddOrModify(left, 0, count => count + timelines);
                     var right = pos.MoveBy(1, 1);
-                    newbeams.AddOrModify(right, 0, count => count + timelines);
+                    newBeams.AddOrModify(right, 0, count => count + timelines);
                 }
 
                 if (next == 'x') // bottom
@@ -82,8 +79,8 @@ public sealed class Day_07 : BaseDay
             }
 
             // Console.WriteLine(grid.ToString());
-            // Console.WriteLine($"Beams: {newbeams.Count}, timelines: {newbeams.Values.Sum()}");
-            beams = newbeams.Select(kvp => (kvp.Key, kvp.Value)).ToList();
+            // Console.WriteLine($"Beams: {newBeams.Count}, timelines: {newBeams.Values.Sum()}");
+            beams = newBeams.Select(kvp => (kvp.Key, kvp.Value)).ToList();
         }
 
         return totalSplits.ToString(); // 13181222377

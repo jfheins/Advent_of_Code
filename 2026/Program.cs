@@ -1,15 +1,14 @@
-﻿using AoC_2026.Days;
+﻿using System.Diagnostics;
+using System.Net;
 using AoCHelper;
 using Core;
 using Flurl.Http;
-using System.Diagnostics;
-using System.Net;
 
 namespace AoC_2026;
 
-static class Program
+internal static class Program
 {
-    static async Task Main()
+    private static async Task Main()
     {
         if (File.Exists("cookie.secret"))
         {
@@ -27,7 +26,7 @@ static class Program
                 await Task.WhenAll(missingDays.Select(tuple => DownloadDay(tuple, cookie)));
                 Console.WriteLine(
                     "Downloaded input for days: "
-                        + string.Join(" ", missingDays.Select2((n, _) => n))
+                    + string.Join(" ", missingDays.Select2((n, _) => n))
                 );
             }
         }

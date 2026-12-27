@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using Core;
 
 namespace AoC_2024.Days;
@@ -38,8 +38,8 @@ public sealed class Day_20 : BaseDay
 
     private IEnumerable<(Point node, float cost)> ExpanderNoCheat(Point arg)
     {
-        return from neighbor in _grid.Get4NeighborsOf(arg) 
-            where _grid[neighbor] != '#' 
+        return from neighbor in _grid.Get4NeighborsOf(arg)
+            where _grid[neighbor] != '#'
             select (neighbor, 1f);
     }
 
@@ -53,7 +53,7 @@ public sealed class Day_20 : BaseDay
             .SelectMany(point => tiled.GetNeighborhood(point, maxCheatDistance)
                 .Select(it => (point, it, advantage: CheatAdvantage(point, it)))
                 .Where(it => it.advantage > 0))
-                .CountBy(it => it.advantage);
+            .CountBy(it => it.advantage);
 
         int CheatAdvantage(Point s, Point d)
             => noCheatEfforts[d] - noCheatEfforts[s] - s.ManhattanDistTo(d);

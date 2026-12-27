@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2023.Days;
 

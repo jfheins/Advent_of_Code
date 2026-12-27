@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using Core;
 
 namespace AoC_2024.Days;
@@ -27,7 +27,6 @@ public sealed class Day_06 : BaseDay
             if (next == '.')
             {
                 guard = guard.MoveTo(heading);
-
             }
             else if (next == '~')
                 break;

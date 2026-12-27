@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 using Core.Combinatorics;
 
 namespace AoC_2025.Days;
@@ -27,7 +27,6 @@ public sealed class Day_08 : BaseDay
         return sizes.Product().ToString();
     }
 
-
     private static double Distance((Point3, Point3) arg)
         => arg.Item1.EuklidDistTo(arg.Item2);
 
@@ -36,7 +35,7 @@ public sealed class Day_08 : BaseDay
         var boxes = _input.SelectArray(it => it.ParseInts().ToPoint3());
 
         var ds = new DisjointSet<Point3>(boxes.Length);
-        
+
         foreach (var pair in new TupleCombinations2<Point3>(boxes).OrderBy(Distance))
         {
             ds.AddConnection(pair.Item1, pair.Item2);

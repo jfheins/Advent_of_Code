@@ -31,16 +31,16 @@ public sealed class Day_07 : BaseDay
     private static double[] Coordinates(string pair) =>
         pair.Split(',', 2).SelectArray(s => double.Parse(s, CultureInfo.InvariantCulture));
 
-    public override ValueTask<string> Solve_1()
+    public override async ValueTask<string> Solve_1()
     {
         var solutions = LinearSystem.SolveSparse(_equations);
         _coords = (solutions[0].Determined, solutions[1].Determined);
-        return ValueTask.FromResult($"{_coords.Value.X["SHOVEL"]},{_coords.Value.Y["SHOVEL"]}");
+        return $"{_coords.Value.X["SHOVEL"]},{_coords.Value.Y["SHOVEL"]}";
     }
 
-    public override ValueTask<string> Solve_2()
+    public override async ValueTask<string> Solve_2()
     {
         var (x, y) = _coords ?? throw new InvalidOperationException("Solve_1 must run before Solve_2.");
-        return ValueTask.FromResult($"{x["X"]},{y["X"]}");
+        return $"{x["X"]},{y["X"]}";
     }
 }

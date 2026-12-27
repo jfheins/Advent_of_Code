@@ -1,11 +1,9 @@
-﻿using Core;
-using Spectre.Console;
 using System.Drawing;
-using Size = System.Drawing.Size;
+using Core;
 
 namespace AoC_2024.Days;
 
-public sealed partial class Day_15 : BaseDay
+public sealed class Day_15 : BaseDay
 {
     private readonly IReadOnlyList<ArraySegment<string>> _input;
 
@@ -40,9 +38,6 @@ public sealed partial class Day_15 : BaseDay
 
                 grid[robot] = '@';
             }
-
-            // Console.WriteLine("Move " + move);
-            // Console.WriteLine(grid);
         }
 
         var boxLocations = grid.Where(it => it.value == 'O')
@@ -54,9 +49,7 @@ public sealed partial class Day_15 : BaseDay
     private bool TryMove(Point robot, char move, FiniteGrid2D<char> grid, out HashSet<Point> boxes)
     {
         var line = grid.LineP(robot, move.Parse().ToSize()).Skip(1);
-        boxes =
-        [
-        ];
+        boxes = [];
         foreach (var p in line)
         {
             if (grid[p] == 'O')
@@ -140,12 +133,12 @@ public sealed partial class Day_15 : BaseDay
             return canMove1 && canMove2;
         }
 
-        if (neighbor is ']'&& Directions.Vertical.Contains(move))
+        if (neighbor is ']' && Directions.Vertical.Contains(move))
         {
             boxes.Add(nextLocation + new Size(-1, 0));
             boxes.Add(nextLocation);
             var canMove1 = TryMove2(nextLocation + new Size(-1, 0), move, grid, boxes);
-            var canMove2 = TryMove2(nextLocation , move, grid, boxes);
+            var canMove2 = TryMove2(nextLocation, move, grid, boxes);
             return canMove1 && canMove2;
         }
 

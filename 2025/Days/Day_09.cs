@@ -1,5 +1,5 @@
-﻿using Core;
 using System.Drawing;
+using Core;
 using Core.Combinatorics;
 
 namespace AoC_2025.Days;

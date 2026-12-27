@@ -1,18 +1,17 @@
-﻿using AoCHelper;
+using AoCHelper;
 
-namespace AoC_2015
+namespace AoC_2015;
+
+public abstract class BaseDay : BaseProblem
 {
-    public abstract class BaseDay : BaseProblem
-    {
-        protected override string ClassPrefix { get; } = "Day";
+    protected override string ClassPrefix => "Day";
 
-        public override string InputFilePath
+    public override string InputFilePath
+    {
+        get
         {
-            get
-            {
-                var index = CalculateIndex().ToString("D2");
-                return Path.Combine(InputFileDirPath, $"Day_{index}.{InputFileExtension.TrimStart('.')}");
-            }
+            var index = CalculateIndex().ToString("D2");
+            return Path.Combine(InputFileDirPath, $"Day_{index}.{InputFileExtension.TrimStart('.')}");
         }
     }
 }

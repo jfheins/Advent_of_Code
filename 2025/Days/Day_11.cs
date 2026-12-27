@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2025.Days;
 
@@ -11,7 +11,7 @@ public sealed class Day_11 : BaseDay
     {
         var input = File.ReadAllLines(InputFilePath).SelectArray(Parse2);
         _graph = input.ToDictionary(it => it[0], it => it[1..]);
-        
+
         string[] Parse2(string it)
             => it.Split([':', ' '], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
     }

@@ -1,10 +1,8 @@
-﻿using Core;
-using Spectre.Console;
-using System.Drawing;
+using Core;
 
 namespace AoC_2024.Days;
 
-public sealed partial class Day_02 : BaseDay
+public sealed class Day_02 : BaseDay
 {
     private readonly int[][] _input;
 

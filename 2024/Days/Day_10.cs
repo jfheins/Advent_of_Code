@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using Core;
 
 namespace AoC_2024.Days;

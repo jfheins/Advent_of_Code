@@ -1,5 +1,5 @@
-﻿using Core;
 using System.Drawing;
+using Core;
 
 namespace AoC_2024.Days;
 
@@ -27,7 +27,7 @@ public sealed class Day_21 : BaseDay
     private long CalculateComplexity(string code, int depth)
     {
         var codeLength = SolveFirstRobot(code, depth);
-        var numericPart = int.Parse(string.Concat(code.Where(char.IsAsciiDigit)));
+        var numericPart = code.ReadOneLong();
         return codeLength * numericPart;
     }
 
@@ -67,14 +67,12 @@ public sealed class Day_21 : BaseDay
         return _cacheLong[(moves, depth)] = result;
     }
 
-
     private static List<string> FindAllPathsNumeric(Point src, Point dest)
     {
         var results = new List<string>();
         FindAllPathsNumeric(src, dest, new List<char>(6), results);
         return results;
     }
-
 
     private static void FindAllPathsNumeric(Point src, Point dest, List<char> path, List<string> result)
     {

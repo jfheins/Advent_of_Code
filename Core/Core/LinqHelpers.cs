@@ -731,7 +731,7 @@ public static class LinqHelpers
             yield return aggregate;
     }
 
-    public static IEnumerable<TResult> ZipMany<T, TResult>(this IEnumerable<T>[] sequences, Func<T[], TResult> resultSelector)
+    public static IEnumerable<TResult> ZipMany<T, TResult>(this IReadOnlyList<IEnumerable<T>> sequences, Func<T[], TResult> resultSelector)
     {
         var enumerators = sequences.Select(s => s.GetEnumerator()).ToArray();
         var items = new T[enumerators.Length];

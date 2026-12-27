@@ -1,61 +1,61 @@
-﻿using Core;
 using System.Drawing;
+using System.Globalization;
+using Core;
 
-namespace AoC_2021.Days
+namespace AoC_2021.Days;
+
+public sealed class Day_15 : BaseDay
 {
-    public class Day_15 : BaseDay
+    private readonly FiniteGrid2D<char> _grid;
+
+    public Day_15()
     {
-        private FiniteGrid2D<char> _grid;
+        _grid = Grid2D.FromFile(InputFilePath);
+    }
 
-        public Day_15()
+    public override async ValueTask<string> Solve_1()
+    {
+        var dest = _grid.BottomRight;
+        var s = new AStarSearch<Point>(null, Expand);
+        var path = s.FindFirst(new Point(0, 0), x => x == dest, x => x.ManhattanDistTo(dest))!;
+        var totalRisk = path.Cost;
+        return totalRisk.ToString(CultureInfo.InvariantCulture);
+
+        IEnumerable<(Point node, float cost)> Expand(Point p)
         {
-            _grid = Grid2D.FromFile(InputFilePath);
+            foreach (var n in _grid.Get4NeighborsOf(p))
+                yield return (n, _grid[n] - '0');
         }
+    }
 
-        public override async ValueTask<string> Solve_1()
+    public override async ValueTask<string> Solve_2()
+    {
+        var largerGrid = ExtendGridFiveTimes();
+        var dest = largerGrid.BottomRight;
+        var s = new AStarSearch<Point>(null, Expand);
+        var path = s.FindFirst(new Point(0, 0), x => x == dest, x => x.ManhattanDistTo(dest))!;
+        var totalRisk = path.Cost;
+        return totalRisk.ToString(CultureInfo.InvariantCulture);
+
+        IEnumerable<(Point node, float cost)> Expand(Point p)
         {
-            var dest = _grid.BottomRight;
-            var s = new AStarSearch<Point>(null, Expand);
-            var path = s.FindFirst(new Point(0, 0), x => x == dest, x => x.ManhattanDistTo(dest))!;
-            var totalRisk = path.Cost;
-            return totalRisk.ToString();
-
-            IEnumerable<(Point node, float cost)> Expand(Point p)
-            {
-                foreach (var n in _grid.Get4NeighborsOf(p))
-                    yield return (n, _grid[n] - '0');
-            }
+            foreach (var neighbor in largerGrid.Get4NeighborsOf(p))
+                yield return (neighbor, largerGrid[neighbor]);
         }
+    }
 
-        public override async ValueTask<string> Solve_2()
+    private FiniteGrid2D<short> ExtendGridFiveTimes()
+    {
+        return new FiniteGrid2D<short>(_grid.Width * 5, _grid.Height * 5, Filler);
+
+        short Filler(int x, int y)
         {
-            var largerGrid = ExtendGrindFiveTimes();
-            var dest = largerGrid.BottomRight;
-            var s = new AStarSearch<Point>(null, Expand);
-            var path = s.FindFirst(new Point(0, 0), x => x == dest, x => x.ManhattanDistTo(dest))!;
-            var totalRisk = path.Cost;
-            return totalRisk.ToString();
+            var gridX = x / _grid.Width;
+            var gridY = y / _grid.Height;
+            var totalWrap = gridX + gridY;
 
-            IEnumerable<(Point node, float cost)> Expand(Point p)
-            {
-                foreach (var neighbor in largerGrid.Get4NeighborsOf(p))
-                    yield return (neighbor, largerGrid[neighbor]);
-            }
-        }
-
-        public FiniteGrid2D<short> ExtendGrindFiveTimes()
-        {
-            return new FiniteGrid2D<short>(_grid.Width * 5, _grid.Height * 5, Filler);
-
-            short Filler(int x, int y)
-            {
-                var gridX = x / _grid.Width;
-                var gridY = y / _grid.Height;
-                var totalWrap = gridX + gridY;
-
-                var originalValue = _grid[_grid.Wrap(new Point(x, y))] - '0';
-                return (short)(originalValue + totalWrap).OneBasedModulo(9);
-            }
+            var originalValue = _grid[_grid.Wrap(new Point(x, y))] - '0';
+            return (short)(originalValue + totalWrap).OneBasedModulo(9);
         }
     }
 }

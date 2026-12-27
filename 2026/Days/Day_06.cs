@@ -1,28 +1,26 @@
-using System.Security.Cryptography;
 using System.Drawing;
 using Core;
-using Google.OrTools.Sat;
 
 namespace AoC_2026.Days;
 
 public sealed class Day_06 : BaseDay
 {
-    private readonly Dictionary<int, HashSet<int>> adj = new();
-    private readonly List<int> corners;
+    private readonly Dictionary<int, HashSet<int>> _adj = new();
+    private readonly List<int> _corners;
 
     public Day_06()
     {
-        foreach (var l in File.ReadAllLines(InputFilePath))
+        foreach (var line in File.ReadAllLines(InputFilePath))
         {
-            var nodes = l.ParseNNInts();
-            adj.AddOrModifyAction(nodes[0], () => nodes[1..].ToHashSet(), l => l.AddRange(nodes[1..]));
+            var nodes = line.ParseNNInts();
+            _adj.AddOrModifyAction(nodes[0], () => nodes[1..].ToHashSet(), set => set.AddRange(nodes[1..]));
             foreach (var n in nodes.Skip(1))
             {
-                adj.AddToSet(n, nodes[0]);
+                _adj.AddToSet(n, nodes[0]);
             }
         }
 
-        corners = adj.Where(kvp => kvp.Value.Count == 2).SelectList(kvp => kvp.Key);
+        _corners = _adj.Where(kvp => kvp.Value.Count == 2).SelectList(kvp => kvp.Key);
     }
 
     public override async ValueTask<string> Solve_1()
@@ -34,7 +32,7 @@ public sealed class Day_06 : BaseDay
 
         return center!.Target.ToString();
 
-        IEnumerable<int> Expander(int node) => node == -1 ? corners : adj[node];
+        IEnumerable<int> Expander(int node) => node == -1 ? _corners : _adj[node];
     }
 
 
@@ -65,9 +63,9 @@ public sealed class Day_06 : BaseDay
 
     private static IEnumerable<Func<Point, Point>> FourRotations(Func<Point, Point> start)
     {
-        return Enumerable.Range(0, 4).Select(finalTransformFactory);
+        return Enumerable.Range(0, 4).Select(FinalTransformFactory);
 
-        Func<Point, Point> finalTransformFactory(int turns)
+        Func<Point, Point> FinalTransformFactory(int turns)
             => p => start(p).TurnQuarterClockwise(turns);
     }
 
@@ -77,17 +75,17 @@ public sealed class Day_06 : BaseDay
     /// </summary>
     private int[][] BuildGrid()
     {
-        var n = (int)Math.Round(Math.Sqrt(adj.Count));
-        if (n * n != adj.Count)
-            throw new InvalidOperationException($"{adj.Count} nodes do not form a square.");
+        var n = (int)Math.Round(Math.Sqrt(_adj.Count));
+        if (n * n != _adj.Count)
+            throw new InvalidOperationException($"{_adj.Count} nodes do not form a square.");
 
         // Cells along the top border and rows down the grid follow the same pattern:
         // each one comes from the one before it, excluding the one before that.
-        var corner = corners[0];
+        var corner = _corners[0];
 
         // Along the border, step to the neighbor that is not where we came from and is not an inner node
         // (inner nodes have 4 neighbors). Coming "from" the corner's other neighbor picks the direction.
-        var firstRow = Walk(adj[corner].Last(), corner, (cur, prev) => adj[cur].Single(nb => nb != prev && adj[nb].Count < 4)).ToArray();
+        var firstRow = Walk(_adj[corner].Last(), corner, (cur, prev) => _adj[cur].Single(nb => nb != prev && _adj[nb].Count < 4)).ToArray();
 
         return Walk([], firstRow, NextRow).ToArray();
 
@@ -102,7 +100,7 @@ public sealed class Day_06 : BaseDay
         int[] NextRow(int[] currentRow, int[] above)
         {
             var known = currentRow.Concat(above).ToHashSet();
-            return currentRow.SelectArray(node => adj[node].Single(nb => !known.Contains(nb)));
+            return currentRow.SelectArray(node => _adj[node].Single(nb => !known.Contains(nb)));
         }
     }
 }

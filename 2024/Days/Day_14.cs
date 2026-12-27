@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using Core;
 
 namespace AoC_2024.Days;
@@ -12,7 +12,7 @@ public sealed class Day_14 : BaseDay
         _input = File.ReadAllLines(InputFilePath);
     }
 
-    record Rob(Point Pos, Size V)
+    private record Rob(Point Pos, Size V)
     {
         public Point Pos { get; set; } = Pos;
     }
@@ -25,7 +25,7 @@ public sealed class Day_14 : BaseDay
             .Select(z => new Rob(new Point(z[0], z[1]), new Size(z[2], z[3])))
             .ToList();
 
-        for (int i = 0; i < 100; i++)
+        for (var i = 0; i < 100; i++)
         {
             foreach (var r in robots)
             {
@@ -93,9 +93,9 @@ public sealed class Day_14 : BaseDay
         // ..........#......
         // .........###.....
         // As this pattern is common in a xmas tree
-        var treePoints = pos.Count(p => 
-            pos.Contains(p + new Size(1, 1)) 
-            && pos.Contains(p + new Size(0, 1)) 
+        var treePoints = pos.Count(p =>
+            pos.Contains(p + new Size(1, 1))
+            && pos.Contains(p + new Size(0, 1))
             && pos.Contains(p + new Size(-1, 1)));
         return treePoints > 180;
     }

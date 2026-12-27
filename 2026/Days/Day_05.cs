@@ -1,17 +1,16 @@
 using System.Text.RegularExpressions;
 using Core;
-using MoreLinq.Extensions;
 
 namespace AoC_2026.Days;
 
 public sealed partial class Day_05 : BaseDay
 {
-    private readonly Func<long, long>[] buttons;
+    private readonly Func<long, long>[] _buttons;
 
     public Day_05()
     {
         var input = File.ReadAllLines(InputFilePath);
-        buttons = ButtonRegex().Matches(input[0])
+        _buttons = ButtonRegex().Matches(input[0])
             .SelectArray(m => ParseButton(m.Groups[1].Value));
     }
 
@@ -49,11 +48,11 @@ public sealed partial class Day_05 : BaseDay
     private static long Octal(long value) => long.Parse(Convert.ToString(value, 8));
     private static long Backspace(long value) => value / 10;
 
-    private IEnumerable<long> Expander(long arg) => buttons.Select(func => func(arg));
+    private IEnumerable<long> Expander(long arg) => _buttons.Select(func => func(arg));
 
     private IEnumerable<long> Expander2(long arg)
     {
-        return buttons.Select(func => Limit(arg, func(arg)));
+        return _buttons.Select(func => Limit(arg, func(arg)));
         static long Limit(long argument, long result) => result > 9999 ? argument : result;
     }
 }

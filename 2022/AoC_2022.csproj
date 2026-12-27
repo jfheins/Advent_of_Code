@@ -9,7 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AoCHelper" VersionOverride="2.0.1" />
+    <PackageReference Include="AoCHelper" />
     <PackageReference Include="morelinq" />
     <PackageReference Include="Newtonsoft.Json" />
   </ItemGroup>

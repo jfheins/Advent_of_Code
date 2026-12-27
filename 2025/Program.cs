@@ -1,13 +1,12 @@
-﻿using AoC_2025.Days;
-using AoCHelper;
+﻿using AoCHelper;
 using Core;
 using Flurl.Http;
 
 namespace AoC_2025;
 
-static class Program
+internal static class Program
 {
-    static async Task Main()
+    private static async Task Main()
     {
         if (File.Exists("cookie.secret"))
         {

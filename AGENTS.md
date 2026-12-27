@@ -10,7 +10,7 @@ Before writing any search, grid, geometry, interval, linear-algebra, combinatori
 - **2D grids & spatial indexing:** `FiniteGrid2D<TNode>`, `Grid2D.FromFile`, `Grid2<TNode>`, `GridTiler`
 - **Geometry & directions:** `Direction`/`Direction8`, `PointExtensions`, `Point3`, `LongPoint3`, `Point4`, `Rectangle2D`, `Cube`, `Cuboid`, `AlgebraHelpers`, `PolygonArea`, `PickTheorem`
 - **Intervals:** `Interval`, `LongInterval` (half-open `[Start, End)`)
-- **Math & cycles:** `LinearSystem.Solve` (exact integer Bareiss), `LinearSystem.SolveSparse` (sparse RREF, single or multi-RHS), `LoopDetector`, `Modulo`, `GreatestCommonDivisor`, `LowestCommonMulti`
+- **Math & cycles:** `ChineseRemainderTheorem`, `LinearSystem.Solve` (exact integer Bareiss), `LinearSystem.SolveSparse` (sparse RREF, single or multi-RHS), `LoopDetector`, `Modulo`, `GreatestCommonDivisor`, `LowestCommonMulti`
 - **Combinatorics:** `FastCombinations<T>` (zero-alloc `foreach`), `TupleCombinations2/3<T>`, `Permutations<T>`, `Variations<T>`
 - **Parsing & LINQ:** `ParseHelpers` (`ParseInts`, `ParseLongs`, `MatchRegexGroups2/3/4`), `TupleHelpers`, `LinqHelpers`, `PriorityDictionary<TKey, TValue>`, `NonEmptyList<T>`, `TinyList<T>`, `StridedSpan<T>`
 
@@ -23,7 +23,7 @@ If a puzzle needs a genuinely reusable algorithm or data structure that is not i
 - `Directory.Packages.props` — central package management (`AoCHelper`, `C5`, `morelinq`, `Google.OrTools`, `NoAlloq`, `MSTest`, etc.).
 - `global.json` — pins SDK (`11.0.100`).
 - `Core/Core/` — shared library; `Core/Core.Test/` — MSTest unit tests.
-- `2015/` – `2026/` — per-year executable projects using `AoCHelper`.
+- `2015/` – `2026/` (2017 and 2018 do not exist) — per-year executable projects using `AoCHelper`.
 - `AoC_Generators/` — Roslyn source generator project.
 - `backlog/` — planned improvements and refactoring notes for `Core`.
 

@@ -1,8 +1,8 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2023.Days;
 
-public sealed partial class Day_07 : BaseDay
+public sealed class Day_07 : BaseDay
 {
     private readonly Line[] _input;
 
@@ -17,50 +17,33 @@ public sealed partial class Day_07 : BaseDay
         }
     }
 
-    record struct Line(string Hand, int Bid)
+    private record struct Line(string Hand, int Bid)
     {
         public int Tiebreaker;
         public int TypeId;
-        public string Repl() => Hand.Replace('A', 'Z')
-                .Replace('K', 'Y')
-                .Replace('Q', 'X')
-                .Replace('J', 'W')
-                .Replace('T', 'V');
-        public string Repl2() => Hand.Replace('A', 'Z')
-                .Replace('K', 'Y')
-                .Replace('Q', 'X')
-                .Replace('J', '1')
-                .Replace('T', 'V');
 
-        public int Type()
-        {
-            var hist = Hand.Histogram().SelectList(t => t.count);
-            if (hist.Count == 1)
-                return 25; // five of a kind
-            if (hist.Max() == 4) // four of a kind
-                return 24;
-            if (hist.Max() == 3 && hist.Min() == 2)
-                return 20; // full house
-            if (hist.Max() == 3)
-                return 13; // three of a kind
-            if (hist.Histogram().Any(t => t.item == 2 && t.count == 2))
-                return 12; // two pair
-            if (hist.Max() == 2)
-                return 10; // pair
-            return 5; // high card
-        }
+        public string Repl() => Hand.Replace('A', 'Z')
+            .Replace('K', 'Y')
+            .Replace('Q', 'X')
+            .Replace('J', 'W')
+            .Replace('T', 'V');
+
+        public string Repl2() => Hand.Replace('A', 'Z')
+            .Replace('K', 'Y')
+            .Replace('Q', 'X')
+            .Replace('J', '1')
+            .Replace('T', 'V');
+
         public int Type2()
         {
             var hist = Hand.Histogram().ToDictionary(t => t.item, t => t.count);
             var joker = hist.GetValueOrDefault('J');
-            if (joker > 0 && joker < 5)
+            if (joker is > 0 and < 5)
             {
                 var otherMax = hist.Where(kvp => kvp.Key != 'J').MaxBy(t => t.Value);
                 hist[otherMax.Key] += joker;
                 hist.Remove('J');
             }
-            // var newHand = string.Concat(hist.Select(t => new string(t.Key, t.Value)));
-            // Console.WriteLine(Hand + " => " + newHand);
 
             if (hist.Count == 1)
                 return 25; // five of a kind
@@ -70,7 +53,7 @@ public sealed partial class Day_07 : BaseDay
                 return 20; // full house
             if (hist.Values.Max() == 3)
                 return 13; // three of a kind
-            if (hist.Values.Histogram().Any(t => t.item == 2 && t.count == 2))
+            if (hist.Values.Histogram().Any(t => t is { item: 2, count: 2 }))
                 return 12; // two pair
             if (hist.Values.Max() == 2)
                 return 10; // pair
@@ -81,25 +64,17 @@ public sealed partial class Day_07 : BaseDay
     public override async ValueTask<string> Solve_1()
     {
         Process1();
-        foreach (var item in _input)
-        {
-            if (item.TypeId != item.Type())
-            {
-                ;
-            }
-        }
         Array.Sort(_input, CompareLines);
         return _input.Select((h, rank) => h.Bid * (1 + rank)).Sum().ToString();
     }
 
     public override async ValueTask<string> Solve_2()
     {
-        var orderedHands = _input.OrderBy(it => it.Type2()).ThenBy(it => it.Repl2()).ToList();
-        var xx = orderedHands.Select((h, rank) => h.Bid * (1 + rank)).ToList();
-        return xx.Sum().ToString();
+        var orderedHands = _input.OrderBy(it => it.Type2()).ThenBy(it => it.Repl2(), StringComparer.Ordinal);
+        return orderedHands.Select((h, rank) => h.Bid * (1 + rank)).Sum().ToString();
     }
 
-    void Process1()
+    private void Process1()
     {
         Span<byte> hist = stackalloc byte[5];
         for (var i = 0; i < _input.Length; i++)
@@ -164,7 +139,7 @@ public sealed partial class Day_07 : BaseDay
             hist[4] = 1;
     }
 
-    int CompareLines(Line a, Line b)
+    private int CompareLines(Line a, Line b)
     {
         var res = a.TypeId.CompareTo(b.TypeId);
         return res == 0 ? a.Tiebreaker.CompareTo(b.Tiebreaker) : res;

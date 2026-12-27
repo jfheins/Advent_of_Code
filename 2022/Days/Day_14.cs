@@ -1,121 +1,115 @@
-﻿using Core;
-
-using Spectre.Console;
-
 using System.Drawing;
+using Core;
 
-namespace AoC_2022.Days
+namespace AoC_2022.Days;
+
+public sealed class Day_14 : BaseDay
 {
-    public sealed class Day_14 : BaseDay
+    private readonly FiniteGrid2D<char> _grid;
+
+    public Day_14()
     {
-        private readonly List<int[]> _numbers;
-        private readonly FiniteGrid2D<char> _grid;
+        var numbers = File.ReadAllLines(InputFilePath).Select(line => line.ParseInts());
 
-        public Day_14()
+        _grid = new FiniteGrid2D<char>(800, 200, ' ');
+        foreach (var path in numbers)
         {
-            var input = File.ReadAllLines(InputFilePath);
-            _numbers = input.SelectList(line => line.ParseInts());
-
-            _grid = new FiniteGrid2D<char>(800, 200, ' ');
-            foreach (var path in _numbers)
+            foreach (var (from, to) in path.Pairwise().PairwiseWithOverlap())
             {
-                foreach (var (from, to) in path.Pairwise().PairwiseWithOverlap())
-                {
-                    var (minX, maxX) = LinqHelpers.MinMax(from.Item1, to.Item1);
-                    var (minY, maxY) = LinqHelpers.MinMax(from.Item2, to.Item2);
+                var (minX, maxX) = LinqHelpers.MinMax(from.Item1, to.Item1);
+                var (minY, maxY) = LinqHelpers.MinMax(from.Item2, to.Item2);
 
-                    for (int x = minX; x <= maxX; x++)
+                for (var x = minX; x <= maxX; x++)
+                {
+                    for (var y = minY; y <= maxY; y++)
                     {
-                        for (int y = minY; y <= maxY; y++)
-                        {
-                            _grid[x, y] = '#';
-                        }
+                        _grid[x, y] = '#';
                     }
                 }
             }
         }
+    }
 
-        public override async ValueTask<string> Solve_1()
+    public override async ValueTask<string> Solve_1()
+    {
+        var sandSource = new Point(500, 0);
+        var grid = new FiniteGrid2D<char>(_grid, 0, ' ');
+        var units = 0;
+
+        while (true)
         {
-            var sandSource = new Point(500, 0);
-            var grid = new FiniteGrid2D<char>(_grid, 0, ' ');
-            var units = 0;
-
-            while (true)
+            var restPoint = DropSand(grid, sandSource);
+            if (restPoint.HasValue)
             {
-                var restPoint = DropSand(grid, sandSource);
-                if (restPoint.HasValue)
-                {
-                    grid[restPoint.Value] = 'o';
-                    units++;
-                }
-                else
-                {
-                    break;
-                }
+                grid[restPoint.Value] = 'o';
+                units++;
             }
-            return units.ToString(); // 14826 too low
+            else
+            {
+                break;
+            }
+        }
+        return units.ToString(); // 14826 too low
+    }
+
+    private static Point? DropSand(FiniteGrid2D<char> grid, Point sandSource)
+    {
+        bool atRest;
+        do
+        {
+            atRest = true;
+            if (grid[sandSource.MoveBy(0, 1)] == ' ')
+            {
+                atRest = false;
+                sandSource = sandSource.MoveBy(0, 1);
+            }
+            else if (grid[sandSource.MoveBy(-1, 1)] == ' ')
+            {
+                atRest = false;
+                sandSource = sandSource.MoveBy(-1, 1);
+            }
+            else if (grid[sandSource.MoveBy(1, 1)] == ' ')
+            {
+                atRest = false;
+                sandSource = sandSource.MoveBy(1, 1);
+            }
+            if (sandSource.Y > 198)
+                return null;
+        } while (!atRest);
+        return sandSource;
+    }
+
+    public override async ValueTask<string> Solve_2()
+    {
+        var sandSource = new Point(500, 0);
+        var gridWithFloor = new FiniteGrid2D<char>(_grid, 0, ' ');
+        var maxY = gridWithFloor.Where(it => it.value == '#').Max(it => it.pos.Y);
+
+        for (var x = 0; x < 800; x++)
+        {
+            gridWithFloor[x, maxY + 2] = '#';
         }
 
-        private static Point? DropSand(FiniteGrid2D<char> grid, Point sandSource)
+        var units = 0;
+
+        while (true)
         {
-            bool atRest;
-            do
+            var restPoint = DropSand(gridWithFloor, sandSource);
+            if (restPoint == sandSource)
             {
-                atRest = true;
-                if (grid[sandSource.MoveBy(0, 1)] == ' ')
-                {
-                    atRest = false;
-                    sandSource = sandSource.MoveBy(0, 1);
-                }
-                else if (grid[sandSource.MoveBy(-1, 1)] == ' ')
-                {
-                    atRest = false;
-                    sandSource = sandSource.MoveBy(-1, 1);
-                }
-                else if (grid[sandSource.MoveBy(1, 1)] == ' ')
-                {
-                    atRest = false;
-                    sandSource = sandSource.MoveBy(1, 1);
-                }
-                if (sandSource.Y > 198)
-                    return null;
-            } while (!atRest);
-            return sandSource;
-        }
-
-        public override async ValueTask<string> Solve_2()
-        {
-            var sandSource = new Point(500, 0);
-            var gridWithFloor = new FiniteGrid2D<char>(_grid, 0, ' ');
-            var maxy = gridWithFloor.Where(it => it.value == '#').Max(it => it.pos.Y);
-
-            for (int x = 0; x < 800; x++)
-            {
-                gridWithFloor[x, maxy + 2] = '#';
+                units++;
+                break;
             }
-
-            var units = 0;
-
-            while (true)
+            if (restPoint.HasValue)
             {
-                var restPoint = DropSand(gridWithFloor, sandSource);
-                if(restPoint == sandSource)
-                {
-                    units++;
-                    break;
-                }
-                else if (restPoint.HasValue)
-                {
-                    gridWithFloor[restPoint.Value] = 'o';
-                    units++;
-                }
-                else
-                {
-                    break;
-                }
+                gridWithFloor[restPoint.Value] = 'o';
+                units++;
             }
-            return units.ToString();
+            else
+            {
+                break;
+            }
         }
+        return units.ToString();
     }
 }

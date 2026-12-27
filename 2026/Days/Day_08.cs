@@ -1,5 +1,3 @@
-using Core;
-
 namespace AoC_2026.Days;
 
 public sealed class Day_08 : BaseDay
@@ -7,7 +5,7 @@ public sealed class Day_08 : BaseDay
     private const long Part2Shift = 100_000_000_000_000L;
 
     private readonly string _seed;
-    private readonly long _passwordStart;   // 1-based, as given in the puzzle
+    private readonly long _passwordStart; // 1-based, as given in the puzzle
     private readonly int _passwordLength;
 
     public Day_08()
@@ -20,10 +18,10 @@ public sealed class Day_08 : BaseDay
 
     private static string LastToken(string line) => line.Split(' ')[^1];
 
-    public override ValueTask<string> Solve_1()
-        => ValueTask.FromResult(ExtendAndRead(_seed, (int)_passwordStart, _passwordLength));
+    public override async ValueTask<string> Solve_1()
+        => ExtendAndRead(_seed, (int)_passwordStart, _passwordLength);
 
-    public override ValueTask<string> Solve_2()
+    public override async ValueTask<string> Solve_2()
     {
         var firstPosition = _passwordStart + Part2Shift; // 1-based
 
@@ -72,9 +70,9 @@ public sealed class Day_08 : BaseDay
             return seed[(int)position - 1]; // 0-based indexing
 
         // Step n appends n letters, so steps 1..n-1 contribute n(n-1)/2 letters.
-        var offset = position - seed.Length;                  // 1-based within the appended text
+        var offset = position - seed.Length; // 1-based within the appended text
         var step = FindStep(offset);
-        var posInBlock = offset - step * (step - 1) / 2;      // 1..step
+        var posInBlock = offset - step * (step - 1) / 2; // 1..step
 
         // Step n copies positions n .. 2n-1, reversed, so block position q came from 2n - q.
         return GetLetterAt(seed, 2 * step - posInBlock);

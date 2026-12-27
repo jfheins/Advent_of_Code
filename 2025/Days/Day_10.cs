@@ -1,6 +1,6 @@
-﻿using Core;
-using Google.OrTools.Sat;
 using System.Text.RegularExpressions;
+using Core;
+using Google.OrTools.Sat;
 
 namespace AoC_2025.Days;
 
@@ -111,7 +111,6 @@ public sealed class Day_10 : BaseDay
         return 0;
     }
 
-
     /// <summary>
     /// A compact bit array that stores up to 32 bits in an int with index-based access.
     /// </summary>
@@ -136,7 +135,6 @@ public sealed class Day_10 : BaseDay
         }
 
         public bool this[int index] => (Data & (1 << index)) != 0;
-
 
         public override string ToString()
         {

@@ -1,83 +1,74 @@
-﻿using Core;
 using System.Drawing;
-using static MoreLinq.Extensions.SplitExtension;
+using Core;
 
-namespace AoC_2021.Days
+namespace AoC_2021.Days;
+
+public sealed class Day_13 : BaseDay
 {
-    public class Day_13 : BaseDay
+    private readonly List<Point> _numbers;
+    private readonly List<(string coord, int amount)> _instr;
+
+    public Day_13()
     {
-        private List<Point> _numbers;
-        private List<(string coord, int amount)> _instr;
-        private int maxx;
-        private int maxy;
+        var input = File.ReadAllLines(InputFilePath).SplitBy("");
 
-        public Day_13()
+        _numbers = input[0].SelectList(line => line.ParseInts(2).ToPoint());
+        _instr = input[1].SelectList(l => l[11..].Split("=").ToTuple2<string, int>());
+    }
+
+    public override async ValueTask<string> Solve_1()
+    {
+        var clone = _numbers.Select(p =>
         {
-            var input = File.ReadAllLines(InputFilePath).AsEnumerable().Split("").ToList();
-
-            _numbers = input[0].Select(line => line.ParseInts(2)).Select(t => new Point(t[0], t[1])).ToList();
-            _instr = input[1].Select(l => l[11..].Split("=").ToTuple2<string, int>()).ToList();
-            maxx = _numbers.Max(p => p.X);
-            maxy = _numbers.Max(p => p.Y);
-        }
-
-        public override async ValueTask<string> Solve_1()
-        {
-            var clone = _numbers.Select(p =>
+            if (p.X > 655)
             {
-                if (p.X > 655)
-                {
-                    var d = p.X - 655;
-                    return new Point(655 - d, p.Y);
-                }
-                return p;
-            });
-            return clone.ToHashSet().Count.ToString();
-        }
+                var d = p.X - 655;
+                return p with { X = 655 - d };
+            }
+            return p;
+        });
+        return clone.ToHashSet().Count.ToString();
+    }
 
-        public override async ValueTask<string> Solve_2()
+    public override async ValueTask<string> Solve_2()
+    {
+        var clone = _numbers.ToList();
+
+        foreach (var (coord, amount) in _instr)
         {
-            var clone = _numbers.ToList();
-
-            foreach (var (coord, amount) in _instr)
+            if (coord == "x")
             {
-                if (coord == "x")
+                for (var i = 0; i < clone.Count; i++)
                 {
-                    for (int i = 0; i < clone.Count; i++)
+                    if (clone[i].X > amount)
                     {
-                        if (clone[i].X > amount)
-                        {
-                            var p = clone[i];
-                            clone[i] = new Point(2 * amount - p.X, p.Y);
-                        }
-                    }
-                }
-                if (coord == "y")
-                {
-                    for (int i = 0; i < clone.Count; i++)
-                    {
-                        if (clone[i].Y > amount)
-                        {
-                            var p = clone[i];
-                            clone[i] = new Point(p.X, 2 * amount - p.Y);
-                        }
+                        var p = clone[i];
+                        clone[i] = p with { X = 2 * amount - p.X };
                     }
                 }
             }
-
-            foreach (var line in clone.PointsInBoundingRect())
+            if (coord == "y")
             {
-                foreach (var p in line)
+                for (var i = 0; i < clone.Count; i++)
                 {
-                    if (clone.Any(it => it == p))
-                        Console.Write("◼");
-                    else
-                        Console.Write(" ");
+                    if (clone[i].Y > amount)
+                    {
+                        var p = clone[i];
+                        clone[i] = p with { Y = 2 * amount - p.Y };
+                    }
                 }
-                Console.WriteLine();
             }
-
-            return "";
         }
+
+        foreach (var line in clone.PointsInBoundingRect())
+        {
+            foreach (var p in line)
+            {
+                Console.Write(clone.Contains(p) ? "◼" : " ");
+            }
+            Console.WriteLine();
+        }
+
+        return "";
     }
 }

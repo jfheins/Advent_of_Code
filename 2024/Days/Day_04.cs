@@ -1,11 +1,8 @@
-﻿using Core;
-using Spectre.Console;
-using System.Drawing;
-using System.Text.RegularExpressions;
+using Core;
 
 namespace AoC_2024.Days;
 
-public sealed partial class Day_04 : BaseDay
+public sealed class Day_04 : BaseDay
 {
     private readonly string[] _input;
 
@@ -17,7 +14,7 @@ public sealed partial class Day_04 : BaseDay
     public override async ValueTask<string> Solve_1()
     {
         var grid = new FiniteGrid2D<char>(_input);
-        int xmascount = 0;
+        var xmasCount = 0;
 
         foreach (var x in grid.Where(it => it.value == 'X'))
         {
@@ -25,16 +22,16 @@ public sealed partial class Day_04 : BaseDay
             {
                 var ray = grid.LineV(x.pos, dir.ToSize()).Take(4).ToArray();
                 var str = new string(ray);
-                xmascount += str == "XMAS" ? 1 : 0;
+                xmasCount += str == "XMAS" ? 1 : 0;
             }
         }
-        return xmascount.ToString();
+        return xmasCount.ToString();
     }
 
     public override async ValueTask<string> Solve_2()
     {
         var grid = new FiniteGrid2D<char>(_input);
-        int xmascount = 0;
+        var xmasCount = 0;
 
         foreach (var a in grid.Where(it => it.value == 'A'))
         {
@@ -46,9 +43,9 @@ public sealed partial class Day_04 : BaseDay
                 if (grid.GetValueOrDefault(one, '.') == 'M' && grid.GetValueOrDefault(two, '.') == 'S')
                     found.Add(dir);
             }
-            if(found.Any(it => found.Contains(it.TurnClockwise()) || found.Contains(it.TurnCounterClockwise())))
-                xmascount++;
+            if (found.Any(it => found.Contains(it.TurnClockwise()) || found.Contains(it.TurnCounterClockwise())))
+                xmasCount++;
         }
-        return xmascount.ToString(); // not 1930
+        return xmasCount.ToString(); // not 1930
     }
 }

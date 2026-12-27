@@ -232,6 +232,15 @@ Detects repeating cycles in a stream of `long` values and extrapolates to large 
 - **Properties:** `WindowSize`, `LastIteration`, `HasLoop`, `LoopSize`.
 - **Methods:** `Feed(int iteration, long value)`, `DetectLoop()`, `long Extrapolate(int targetIter)`.
 
+### `ChineseRemainderTheorem` (`ChineseRemainderTheorem.cs`)
+- `long Solve(IReadOnlyList<long> moduli, IReadOnlyList<long> remainders)` — smallest non-negative x with `x ≡ remainders[i] (mod moduli[i])`. Moduli must be pairwise coprime (throws otherwise) and their product must fit into a `long`.
+- `long ModInverse(long number, long modulo)` — multiplicative inverse in `[1, modulo)`.
+
+### `IntCodeComputer` & `LongCodeComputer` (`IntCodeComputer.cs`, `LongCodeComputer.cs`)
+Intcode interpreters for 2019 (`int` / checked `long` memory). `Inputs` and `Outputs` are queues; the initial state is copied.
+- Both: `Run(int maxSteps = int.MaxValue)`, `RunWith(input)` — runs until the next output, `null` when halted. The constructor takes an optional first input or memory overrides.
+- `LongCodeComputer` only: `FromFile(path)`, `Load`/`Store(address)`, `RunForOutputs(count)`, `RunUntilInputRequired()`, `QueueInput(string)` (ASCII plus newline), `DefaultInput` (used when the queue is empty).
+
 ### Number & Arithmetic Helpers (`LinqHelpers.cs`, `Combinatorics/SmallPrimeUtility.cs`)
 - `Modulo(this int x, int ringSize)` / `Modulo(this long x, long ringSize)` — always returns non-negative result in `[0, ringSize)`.
 - `OneBasedModulo(this int x, int ringSize)` / `OneBasedModulo(this long x, int ringSize)` — returns result in `[1, ringSize]`.

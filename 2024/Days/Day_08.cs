@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using Core;
 using Core.Combinatorics;
 
@@ -24,7 +24,7 @@ public sealed class Day_08 : BaseDay
     {
         var antennas = _grid.Where(it => char.IsAsciiLetterOrDigit(it.value))
             .ToLookup(it => it.value, it => it.pos);
-        return antennas.SelectMany(freqBin => new TupleCombinations2<Point>([..freqBin]))
+        return antennas.SelectMany(freqBin => new TupleCombinations2<Point>(freqBin.ToArray()))
             .SelectMany(tuple => GetAntiNodes(tuple, skip, limit)).ToHashSet().Count.ToString();
     }
 

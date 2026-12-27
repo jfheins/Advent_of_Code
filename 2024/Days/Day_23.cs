@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2024.Days;
 
@@ -18,17 +18,16 @@ public sealed class Day_23 : BaseDay
         foreach (var line in _input)
         {
             var p = line.Split("-");
-            co.AddOrModifyAction(p[0], () => new(), l => l.Add(p[1]));
-            co.AddOrModifyAction(p[1], () => new(), l => l.Add(p[0]));
+            co.AddToList(p[0], p[1]);
+            co.AddToList(p[1], p[0]);
         }
 
         HashSet<string> tri = new();
-        foreach (var computer in co.Keys.Where(it => it.StartsWith("t")))
+        foreach (var computer in co.Keys.Where(it => it.StartsWith('t')))
         {
             CountTriangles(computer);
         }
         return tri.Count.ToString();
-
 
         void CountTriangles(string c)
         {
@@ -54,8 +53,8 @@ public sealed class Day_23 : BaseDay
         foreach (var line in _input)
         {
             var p = line.Split("-");
-            co.AddOrModifyAction(p[0], () => new(), l => l.Add(p[1]));
-            co.AddOrModifyAction(p[1], () => new(), l => l.Add(p[0]));
+            co.AddToList(p[0], p[1]);
+            co.AddToList(p[1], p[0]);
         }
 
         HashSet<string> tri = new();
@@ -69,16 +68,15 @@ public sealed class Day_23 : BaseDay
         {
             foreach (var node in t.Split("-"))
             {
-                ccc.AddOrModify(node, 0, x => x+1);
+                ccc.AddOrModify(node, 0, x => x + 1);
             }
         }
 
         var max = ccc.Values.Max();
 
         var allNodes = ccc.Where(k => k.Value == max).Select(k => k.Key);
-        
-        return string.Join(",", allNodes.Order());
 
+        return string.Join(",", allNodes.Order());
 
         void CountTriangles(string c)
         {

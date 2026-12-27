@@ -5,7 +5,7 @@ namespace AoC_2026.Days;
 
 public sealed class Day_03 : BaseDay
 {
-    private readonly Core.FiniteGrid2D<char> _input;
+    private readonly FiniteGrid2D<char> _input;
 
     public Day_03()
     {

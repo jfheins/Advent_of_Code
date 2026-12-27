@@ -1,10 +1,10 @@
-﻿using AoCHelper;
+using AoCHelper;
 
 namespace AoC_2023;
 
 public abstract class BaseDay : BaseProblem
 {
-    protected override string ClassPrefix { get; } = "Day";
+    protected override string ClassPrefix => "Day";
 
     public override string InputFilePath
     {

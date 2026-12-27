@@ -5,15 +5,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AoCHelper" VersionOverride="3.1.0" />
-    <PackageReference Include="MatrixDotNet" />
-    <PackageReference Include="morelinq" />
+    <PackageReference Include="AoCHelper" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="NoAlloq" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\2020\AoC_2020.csproj" />
     <ProjectReference Include="..\Core\Core\Core.csproj" />
   </ItemGroup>
+
 </Project>

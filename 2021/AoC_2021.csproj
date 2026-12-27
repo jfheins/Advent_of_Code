@@ -4,15 +4,14 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
-	<ItemGroup>
-		<PackageReference Include="AoCHelper" VersionOverride="1.0.2" />
-		<PackageReference Include="LanguageExt.Core" />
-		<PackageReference Include="morelinq" />
-		<PackageReference Include="Newtonsoft.Json" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AoCHelper" />
+    <PackageReference Include="LanguageExt.Core" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\Core\Core\Core.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core\Core.csproj" />
+  </ItemGroup>
 
 </Project>

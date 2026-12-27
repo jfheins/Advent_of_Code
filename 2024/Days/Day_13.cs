@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Numerics;
 using Core;
 
@@ -55,7 +55,6 @@ public sealed class Day_13 : BaseDay
             return false;
         }
     }
-
 
     public override async ValueTask<string> Solve_2()
     {

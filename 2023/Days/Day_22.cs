@@ -1,10 +1,11 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2023.Days;
 
-public sealed partial class Day_22 : BaseDay
+public sealed class Day_22 : BaseDay
 {
     private readonly string[] _input;
+    private readonly Dictionary<Brick, List<Brick>> _dependsOn = [];
 
     public Day_22()
     {
@@ -16,16 +17,14 @@ public sealed partial class Day_22 : BaseDay
         var bricks = _input.SelectArray(ParseBrick);
 
         Settle(bricks);
-        var dependsOn = new Dictionary<Brick, List<Brick>>();
 
-        for (var i = 0; i < bricks.Length; i++)
+        foreach (var b in bricks)
         {
-            var b = bricks[i];
-            var lower = bricks.Where(o => o.MaxZ == b.MinZ-1 && o.X.OverlapsWith(b.X) && o.Y.OverlapsWith(b.Y));
-            dependsOn[b] = lower.ToList();
+            var lower = bricks.Where(o => o.MaxZ == b.MinZ - 1 && o.X.OverlapsWith(b.X) && o.Y.OverlapsWith(b.Y));
+            _dependsOn[b] = lower.ToList();
         }
 
-        var possibleDis = bricks.Count(b => dependsOn.Values.All(dependant => dependant.Contains(b) ? dependant.Count > 1 : true));
+        var possibleDis = bricks.Count(b => _dependsOn.Values.All(dependant => !dependant.Contains(b) || dependant.Count > 1));
 
         return possibleDis.ToString();
     }
@@ -34,24 +33,23 @@ public sealed partial class Day_22 : BaseDay
     {
         Array.Sort(bricks, (a, b) => a.MinZ.CompareTo(b.MinZ));
 
-        bool hasChange = true;
+        var hasChange = true;
         while (hasChange)
         {
             hasChange = false;
-            for (int i = 0; i < bricks.Length; i++)
+            foreach (var brick in bricks)
             {
-                var y = bricks[i].Y;
                 var minz = 1;
-                for (int li = 0; li < bricks.Length && bricks[li].MinZ < bricks[i].MinZ; li++)
+                for (var li = 0; li < bricks.Length && bricks[li].MinZ < brick.MinZ; li++)
                 {
-                    if (bricks[li].X.OverlapsWith(bricks[i].X) && bricks[li].Y.OverlapsWith(bricks[i].Y))
+                    if (bricks[li].X.OverlapsWith(brick.X) && bricks[li].Y.OverlapsWith(brick.Y))
                     {
                         minz = Math.Max(minz, bricks[li].MaxZ + 1);
                     }
                 }
-                if (minz != bricks[i].MinZ)
+                if (minz != brick.MinZ)
                 {
-                    bricks[i].MoveTo(minz);
+                    brick.MoveTo(minz);
                     hasChange = true;
                 }
             }
@@ -68,7 +66,8 @@ public sealed partial class Day_22 : BaseDay
             B = new Point3(n[3], n[4], n[5])
         };
     }
-    class Brick()
+
+    private class Brick
     {
         public Point3 A { get; set; }
         public Point3 B { get; set; }
@@ -87,35 +86,23 @@ public sealed partial class Day_22 : BaseDay
 
     public override async ValueTask<string> Solve_2()
     {
-        var bricks = _input.SelectArray(ParseBrick);
-
-        Settle(bricks);
-        var dependsOn = new Dictionary<Brick, List<Brick>>();
-
-        for (var i = 0; i < bricks.Length; i++)
-        {
-            var b = bricks[i];
-            var lower = bricks.Where(o => o.MaxZ == b.MinZ - 1 && o.X.OverlapsWith(b.X) && o.Y.OverlapsWith(b.Y));
-            dependsOn[b] = lower.ToList();
-        }
         var sum = 0;
 
-        foreach (var b in bricks)
+        foreach (var b in _dependsOn.Keys)
         {
             // How many fall if this is gone
-            var falling = new HashSet<Brick>() { b };
-            var ls = 1;
+            var falling = new HashSet<Brick> { b };
+            int ls;
             do
             {
                 ls = falling.Count;
-                var above = dependsOn.Where(kvp => kvp.Value.Any() && kvp.Value.All(falling.Contains))
+                var above = _dependsOn.Where(kvp => kvp.Value.Any() && kvp.Value.All(falling.Contains))
                     .SelectList(kvp => kvp.Key);
                 falling.UnionWith(above);
             } while (falling.Count > ls);
             sum += falling.Count - 1; // count only others
         }
 
-        
         return sum.ToString();
     }
 }

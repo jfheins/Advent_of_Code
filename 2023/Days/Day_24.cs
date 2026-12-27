@@ -1,9 +1,9 @@
-﻿using Core;
+using Core;
 using Core.Combinatorics;
 
 namespace AoC_2023.Days;
 
-public sealed partial class Day_24 : BaseDay
+public sealed class Day_24 : BaseDay
 {
     private readonly Hail[] _input;
 
@@ -14,13 +14,13 @@ public sealed partial class Day_24 : BaseDay
 
     public override async ValueTask<string> Solve_1()
     {
-        var testX = LongInterval.FromInclusiveEnd(200000000000000, 400000000000000);       
+        var testX = LongInterval.FromInclusiveEnd(200000000000000, 400000000000000);
         var testY = LongInterval.FromInclusiveEnd(200000000000000, 400000000000000);
 
         var collisions = 0;
         foreach (var (a, b) in new TupleCombinations2<Hail>(_input))
         {
-            var point = GetXYIntersection(a, b);
+            var point = GetXyIntersection(a, b);
             if (point.HasValue && testX.Contains(point.Value.X) && testY.Contains(point.Value.Y))
                 collisions++;
         }
@@ -80,16 +80,15 @@ public sealed partial class Day_24 : BaseDay
         u.Z * v.X - u.X * v.Z,
         u.X * v.Y - u.Y * v.X));
 
-    private (double X, double Y)? GetXYIntersection(Hail a, Hail b)
+    private (double X, double Y)? GetXyIntersection(Hail a, Hail b)
     {
         Int128 a1 = a.V.Y; //  y2-y1
         Int128 b1 = -a.V.X; //  x1-x2
-        Int128 c1 = a1 * a.Pos.X + b1 * a.Pos.Y;
-
+        var c1 = a1 * a.Pos.X + b1 * a.Pos.Y;
 
         Int128 a2 = b.V.Y; //  y2-y1
         Int128 b2 = -b.V.X; //  x1-x2
-        Int128 c2 = a2 * b.Pos.X + b2 * b.Pos.Y;
+        var c2 = a2 * b.Pos.X + b2 * b.Pos.Y;
 
         var det = (long)(a1 * b2 - a2 * b1);
 
@@ -97,21 +96,18 @@ public sealed partial class Day_24 : BaseDay
         {
             return null; //Lines are parallel
         }
-        else
-        {
-            var x = ((double)(b2 * c1 - b1 * c2)) / det;
-            var y = ((double)(a1 * c2 - a2 * c1)) / det;
+        var x = ((double)(b2 * c1 - b1 * c2)) / det;
+        var y = ((double)(a1 * c2 - a2 * c1)) / det;
 
-            var ta = (x - a.Pos.X) / a.V.X;
-            var tb = (x - b.Pos.X) / b.V.X;
+        var ta = (x - a.Pos.X) / a.V.X;
+        var tb = (x - b.Pos.X) / b.V.X;
 
-            return (ta >= 0 && tb >= 0) ? (x, y) : null;
-        }
+        return (ta >= 0 && tb >= 0) ? (x, y) : null;
     }
 
-    record Hail(LongPoint3 Pos, LongPoint3 V);
+    private record Hail(LongPoint3 Pos, LongPoint3 V);
 
-    Hail ParseLine(string line)
+    private Hail ParseLine(string line)
     {
         var n = line.ParseLongs(6);
         return new Hail(new LongPoint3(n[0], n[1], n[2]), new LongPoint3(n[3], n[4], n[5]));

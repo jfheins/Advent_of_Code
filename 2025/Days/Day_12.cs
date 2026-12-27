@@ -1,5 +1,5 @@
-﻿using Core;
 using System.Drawing;
+using Core;
 
 namespace AoC_2025.Days;
 
@@ -36,7 +36,6 @@ public sealed class Day_12 : BaseDay
 
     private record TreeRegion(Rectangle2D Size, int[] Presents);
 
-
     public override async ValueTask<string> Solve_1()
     {
         // var count = _regions.Chunk(100).Select(chunk =>
@@ -49,7 +48,7 @@ public sealed class Day_12 : BaseDay
     }
 
     public override async ValueTask<string> Solve_2() => "just click";
-    
+
     private bool QuickCheck(TreeRegion region)
     {
         var totalShapeArea = region.Presents
@@ -57,12 +56,12 @@ public sealed class Day_12 : BaseDay
             .Sum();
         var regionArea = region.Size.Width * region.Size.Height;
         return totalShapeArea <= regionArea;
-        
+
         int CountFilledCells(FiniteGrid2D<char> shape)
             => shape.Count(t => t.value != '.');
     }
 
-    class ShapePacker
+    private class ShapePacker
     {
         private readonly Dictionary<int, List<FiniteGrid2D<char>>> _shapeRotations;
         private bool[][] _grid = [];
@@ -148,7 +147,7 @@ public sealed class Day_12 : BaseDay
                 {
                     if (_grid[y][x]) // Technically wrong but works for my input
                         continue;
-                    
+
                     var offset = new Size(x, y);
 
                     for (var rotation = 0; rotation < _shapeRotations[shapeId].Count; rotation++)

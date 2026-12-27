@@ -1,10 +1,10 @@
-# Move the Chinese Remainder Theorem to Core
+# Extend the Chinese Remainder Theorem in Core
 
 This is the Advent of Code repo. The shared library is in `Core/Core`, its tests in `Core/Core.Test`.
 
-`ChineseRemainderTheorem` lives in `2020/Days/Day_13.cs`. 2023 Day 8 also uses a `ChineseRemainderTheorem`: find out where it gets it from.
+`ChineseRemainderTheorem` is in Core with `Solve` and `ModInverse`, and used by 2019 Day 22, 2020 Day 13 and 2023 Day 8.
 
-Put one tested version into Core with `long` or `BigInteger` input, also support moduli that share a factor, and switch both years to it. Add modular inverse and modular power if not available.
+Still missing: support moduli that share a factor (2023 Day 8 divides by its shared factor, the instruction length, by hand), and modular power if .NET's own is not enough.
 
 ## Done when
 

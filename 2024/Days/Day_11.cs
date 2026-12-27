@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2024.Days;
 
@@ -28,7 +28,6 @@ public sealed class Day_11 : BaseDay
     private long Solve(int blinks)
         => _stones.Sum(it => EvolveRecursive(it, blinks));
 
-
     private long EvolveRecursive(long stone, int times)
     {
         if (times == 0)
@@ -38,9 +37,9 @@ public sealed class Day_11 : BaseDay
 
         var evolved = Evolve(stone);
         var result = evolved.Item2 == null
-            ? EvolveRecursive(evolved.Item1, times - 1) 
+            ? EvolveRecursive(evolved.Item1, times - 1)
             : EvolveRecursive(evolved.Item1, times - 1) + EvolveRecursive(evolved.Item2.Value, times - 1);
-        
+
         _cache[(stone, times)] = result;
         return result;
     }
@@ -49,13 +48,13 @@ public sealed class Day_11 : BaseDay
     {
         if (stone == 0)
             return (1, null);
-        
+
         var s = stone.ToString();
         if (s.Length % 2 == 0)
         {
             var left = s.AsSpan()[..(s.Length / 2)];
             var right = s.AsSpan()[(s.Length / 2)..];
-                
+
             return (long.Parse(left), long.Parse(right));
         }
         return (stone * 2024, null);

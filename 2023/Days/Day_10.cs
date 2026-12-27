@@ -1,21 +1,17 @@
-﻿using Core;
-
 using System.Drawing;
+using Core;
 
 namespace AoC_2023.Days;
 
-public sealed partial class Day_10 : BaseDay
+public sealed class Day_10 : BaseDay
 {
-    private readonly string[] _input;
     private readonly FiniteGrid2D<char> _grid;
-    private Point _farPoint;
     private Point _usedNeighbor;
     private Point[] _loop = [];
 
     public Day_10()
     {
-        _input = File.ReadAllLines(InputFilePath);
-        _grid = new FiniteGrid2D<char>(_input);
+        _grid = Grid2D.FromFile(InputFilePath);
     }
 
     public override async ValueTask<string> Solve_1()
@@ -23,12 +19,10 @@ public sealed partial class Day_10 : BaseDay
         var bfs = new BreadthFirstSearch<Point>(null, Expand1);
         var s = _grid.FindFirst('S');
         var target = bfs.FindLeafs(s).First();
-        _farPoint = target.Target;
         _usedNeighbor = target.Steps[1];
 
         return target.Length.ToString();
     }
-
 
     private IEnumerable<Point> Expand2(Point p)
     {
@@ -39,8 +33,7 @@ public sealed partial class Day_10 : BaseDay
             var validN = alln.Where(n => Expand1(n).Any(nn => nn == p));
             return validN;
         }
-        else
-            return Expand1(p);
+        return Expand1(p);
     }
 
     private IEnumerable<Point> Expand1(Point p)
@@ -52,11 +45,9 @@ public sealed partial class Day_10 : BaseDay
             var validN = alln.Where(n => Expand1(n).Any(nn => nn == p));
             return validN;
         }
-        else
+        IEnumerable<Direction> dir = _grid[p] switch
         {
-            IEnumerable<Direction> dir = _grid[p] switch
-            {
-                /*
+            /*
                 | is a vertical pipe connecting north and south.
                 - is a horizontal pipe connecting east and west.
                 L is a 90-degree bend connecting north and east.
@@ -65,18 +56,17 @@ public sealed partial class Day_10 : BaseDay
                 F is a 90-degree bend connecting south and east.
                 . is ground; there is no pipe in this tile.
                  */
-                '|' => Directions.Vertical,
-                '-' => Directions.Horizontal,
-                'L' => [Direction.Up, Direction.Right],
-                'J' => [Direction.Up, Direction.Left],
-                '7' => [Direction.Down, Direction.Left],
-                'F' => [Direction.Down, Direction.Right],
-                '.' => [],
-                'S' => Directions.All4,
-                _ => throw new NotImplementedException(),
-            };
-            return dir.Select(d => p.MoveTo(d)).Where(_grid.Contains);
-        }
+            '|' => Directions.Vertical,
+            '-' => Directions.Horizontal,
+            'L' => [Direction.Up, Direction.Right],
+            'J' => [Direction.Up, Direction.Left],
+            '7' => [Direction.Down, Direction.Left],
+            'F' => [Direction.Down, Direction.Right],
+            '.' => [],
+            'S' => Directions.All4,
+            _ => throw new NotImplementedException(),
+        };
+        return dir.Select(d => p.MoveTo(d)).Where(_grid.Contains);
     }
 
     public override async ValueTask<string> Solve_2()
@@ -86,16 +76,15 @@ public sealed partial class Day_10 : BaseDay
         var paths = bfs.FindAll(s, p => p == _usedNeighbor);
         _loop = paths.First().Steps;
 
-        var xx = FindInnerPoints(Direction.Left);
-        var yy = FindInnerPoints(Direction.Down);
-        var yyy = FindInnerPoints(Direction.Right);
-        var xxx = FindInnerPoints(Direction.Up);
+        var left = FindInnerPoints(Direction.Left);
+        var down = FindInnerPoints(Direction.Down);
+        var right = FindInnerPoints(Direction.Right);
+        var up = FindInnerPoints(Direction.Up);
 
-
-        return "One of " + string.Join(", ", xx.Count, yy.Count, yyy.Count, xxx.Count);
+        return "One of " + string.Join(", ", left.Count, down.Count, right.Count, up.Count);
     }
 
-    public HashSet<Point> FindInnerPoints(Direction inside)
+    private HashSet<Point> FindInnerPoints(Direction inside)
     {
         var edge = _loop.ToHashSet();
         var insidePoints = new List<Point>();
@@ -123,28 +112,22 @@ public sealed partial class Day_10 : BaseDay
                     inside = inside.TurnCounterClockwise();
 
                 else if ((predMove == Direction.Left && tile == 'L')
-                    || (predMove == Direction.Up && tile == 'F')
-                    || (predMove == Direction.Right && tile == '7')
-                    || (predMove == Direction.Down && tile == 'J'))
+                         || (predMove == Direction.Up && tile == 'F')
+                         || (predMove == Direction.Right && tile == '7')
+                         || (predMove == Direction.Down && tile == 'J'))
                     inside = inside.TurnClockwise();
             }
             if (!edge.Contains(p.MoveTo(inside)))
             {
                 insidePoints.Add(p.MoveTo(inside));
             }
-
         }
         var result = new HashSet<Point>();
         var fill = new BreadthFirstSearch<Point>(null, FloodFill);
         foreach (var p in insidePoints)
-        {
-            foreach (var np in fill.FindReachable(p))
-                result.Add(np);
-        }
-
+            result.UnionWith(fill.FindReachable(p));
 
         return result;
-
 
         static Direction GetMove(Point a, Point b)
         {

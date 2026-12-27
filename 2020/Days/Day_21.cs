@@ -1,85 +1,75 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+using Core;
 
-namespace AoC_2020.Days
+namespace AoC_2020.Days;
+
+public sealed class Day_21 : BaseDay
 {
-    public class Day_21 : BaseDay
+    private readonly List<(string[] ing, string[] allerg)> _foods;
+
+    public Day_21()
     {
-        private readonly string[] input;
-        //private FiniteGrid2D<char> grid;
+        _foods = File.ReadAllLines(InputFilePath).SelectList(ParseLine);
+    }
 
-        public Day_21()
+    private static (string[] ing, string[] allerg) ParseLine(string line)
+    {
+        var halves = line.Split("(contains ");
+        var i = halves[0].Split(" ", StringSplitOptions.RemoveEmptyEntries);
+        var a = halves[1][..^1].Split(", ");
+        return (i, a);
+    }
+
+    public override async ValueTask<string> Solve_1()
+    {
+        var allIngredients = new HashSet<string>(_foods.SelectMany(x => x.ing));
+        var allAllergens = new HashSet<string>(_foods.SelectMany(x => x.allerg));
+
+        var count = 0;
+        foreach (var ingredient in allIngredients)
         {
-            input = File.ReadAllLines(InputFilePath);
-            //numbers = input.Select(int.Parse).ToArray();
-            //grid = Grid2D.FromFile(InputFilePath);
-        }
-
-        private (string[] ing, string[] allerg) ParseLine (string line)
-        {
-            var halfs = line.Split("(contains ");
-            var i = halfs[0].Split(" ", StringSplitOptions.RemoveEmptyEntries);
-            var a = halfs[1][..^1].Split(", ");
-            return (i, a);
-        }
-
-        public override string Solve_1()
-        {
-            var all = input.Select(ParseLine).ToList();
-            var allin = new HashSet<string>(all.SelectMany(x => x.ing));
-            var allal = new HashSet<string>(all.SelectMany(x => x.allerg));
-
-            var count = 0;
-            foreach (var mying in allin)
+            var possible = new HashSet<string>(allAllergens);
+            foreach (var (ing, allerg) in _foods)
             {
-                var possible = new HashSet<string>(allal);
-                foreach (var (ing, allerg) in all)
-                {
-                    if (!ing.Contains(mying))
-                        possible.ExceptWith(allerg);
-                }
-                if (possible.Count == 0)
-                {
-                    count += all.Count(x => x.ing.Contains(mying));
-                }
+                if (!ing.Contains(ingredient))
+                    possible.ExceptWith(allerg);
             }
-
-            return count.ToString();
+            if (possible.Count == 0)
+            {
+                count += _foods.Count(x => x.ing.Contains(ingredient));
+            }
         }
 
-        public override string Solve_2()
+        return count.ToString();
+    }
+
+    public override async ValueTask<string> Solve_2()
+    {
+        var allIngredients = new HashSet<string>(_foods.SelectMany(x => x.ing));
+        var allAllergens = new HashSet<string>(_foods.SelectMany(x => x.allerg));
+
+        var possible = new Dictionary<string, HashSet<string>>();
+        foreach (var ingredient in allIngredients)
         {
-            var all = input.Select(ParseLine).ToList();
-            var allin = new HashSet<string>(all.SelectMany(x => x.ing));
-            var allal = new HashSet<string>(all.SelectMany(x => x.allerg));
-
-            var possible = new Dictionary<string, HashSet<string>>();
-            foreach (var mying in allin)
+            possible[ingredient] = new HashSet<string>(allAllergens);
+            foreach (var (ing, allerg) in _foods)
             {
-                possible[mying] = new HashSet<string>(allal);
-                foreach (var (ing, allerg) in all)
-                {
-                    if (!ing.Contains(mying))
-                        possible[mying].ExceptWith(allerg);
-                }
+                if (!ing.Contains(ingredient))
+                    possible[ingredient].ExceptWith(allerg);
             }
-
-            var known = new List<(string i, string a)>();
-            while(possible.Any(x => x.Value.Count > 0))
-            {
-                var ele = possible.Where(x => x.Value.Count == 1).First();
-                known.Add((ele.Key, ele.Value.First()));
-                _=possible.Remove(ele.Key);
-                foreach (var other in possible)
-                {
-                    other.Value.ExceptWith(ele.Value);
-                }
-            }
-
-            return string.Join(",", known.OrderBy(x => x.a).Select(x => x.i));
         }
+
+        var known = new List<(string i, string a)>();
+        while (possible.Any(x => x.Value.Count > 0))
+        {
+            var ele = possible.First(x => x.Value.Count == 1);
+            known.Add((ele.Key, ele.Value.First()));
+            _ = possible.Remove(ele.Key);
+            foreach (var other in possible)
+            {
+                other.Value.ExceptWith(ele.Value);
+            }
+        }
+
+        return string.Join(",", known.OrderBy(x => x.a, StringComparer.Ordinal).Select(x => x.i));
     }
 }
-

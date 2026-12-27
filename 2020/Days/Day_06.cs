@@ -1,28 +1,23 @@
-﻿using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+using Core;
 
-using MoreLinq.Extensions;
+namespace AoC_2020.Days;
 
-namespace AoC_2020.Days
+public sealed class Day_06 : BaseDay
 {
-    public class Day_06 : BaseDay
+    private readonly IReadOnlyList<ArraySegment<string>> _input;
+
+    public Day_06()
     {
-        private readonly List<IEnumerable<string>> _input;
+        _input = File.ReadAllLines(InputFilePath).SplitBy("");
+    }
 
-        public Day_06()
-        {
-            _input = File.ReadAllLines(InputFilePath).Split("").ToList();
-        }
+    public override async ValueTask<string> Solve_1()
+    {
+        return _input.Select(block => string.Concat(block.AsEnumerable()).Distinct().Count()).Sum().ToString();
+    }
 
-        public override string Solve_1()
-        {
-            return _input.Select(block => string.Concat(block).Distinct().Count()).Sum().ToString();
-        }
-
-        public override string Solve_2()
-        {
-            return _input.Select(block => block.Aggregate((set, elem) => string.Concat(set.Intersect(elem))).Length).Sum().ToString();
-        }
+    public override async ValueTask<string> Solve_2()
+    {
+        return _input.Select(block => block.Aggregate((set, elem) => string.Concat(set.Intersect(elem))).Length).Sum().ToString();
     }
 }

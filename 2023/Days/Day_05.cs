@@ -1,6 +1,5 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Core;
-using static MoreLinq.Extensions.SplitExtension;
 
 namespace AoC_2023.Days;
 
@@ -13,7 +12,7 @@ public sealed class Day_05 : BaseDay
     {
         var input = File.ReadAllLines(InputFilePath);
         _seeds = input[0].ParseLongs();
-        _mappings = input.AsEnumerable().Split("").Skip(1).SelectList(ParseMapping);
+        _mappings = input.SplitBy("").Skip(1).SelectList(ParseMapping);
     }
 
     public override async ValueTask<string> Solve_1()
@@ -25,11 +24,10 @@ public sealed class Day_05 : BaseDay
             .SelectList(range => LongInterval.FromStartAndLength(range[0], range[1]))
             .Min(ExecuteAllMappings).ToString();
 
-    private static MappingBlock ParseMapping(IEnumerable<string> lines)
+    private static MappingBlock ParseMapping(ArraySegment<string> lines)
     {
-        var chunk = lines.ToList();
-        var r = chunk[1..].Select(line => line.ParseLongs(3)).SelectList(it => new MappingRange(it[0], it[1], it[2]));
-        return new MappingBlock(r);
+        var ranges = lines.Skip(1).Select(line => line.ParseLongs(3)).SelectList(it => new MappingRange(it[0], it[1], it[2]));
+        return new MappingBlock(ranges);
     }
 
     private record MappingBlock(List<MappingRange> Ranges)

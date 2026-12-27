@@ -1,4 +1,4 @@
-﻿using AoCHelper;
+using AoCHelper;
 
 namespace AoC_2024;
 
@@ -15,5 +15,5 @@ public abstract class BaseDay : BaseProblem
         }
     }
 
-    public virtual void Clear() {}
+    public virtual void Clear() { }
 }

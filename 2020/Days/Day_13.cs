@@ -1,105 +1,46 @@
-﻿using System;
-using System.IO;
-using System.Linq;
-
 using Core;
 
-namespace AoC_2020.Days
+namespace AoC_2020.Days;
+
+public sealed class Day_13 : BaseDay
 {
-    public class Day_13 : BaseDay
+    private readonly string[] _input;
+    private readonly int[] _ids;
+
+    public Day_13()
     {
-        private readonly string[] input;
-        private readonly int[] ids;
-
-        public Day_13()
-        {
-            input = File.ReadAllLines(InputFilePath);
-            ids = input[1].ParseInts();
-        }
-
-        public override string Solve_1()
-        {
-            var time = int.Parse(input[0]);
-
-            for (int i = time; i < int.MaxValue; i++)
-            {
-                if (ids.Any(id => i % id == 0))
-                {
-                    return (ids.First(id => i % id == 0) * (i - time)).ToString();
-                }
-            }
-
-            return "_";
-        }
-
-        public override string Solve_2()
-        {
-            var busses = input[1].Split(",")
-                .Select((busid, idx) => (idx, busid))
-                .Where(t => t.busid != "x")
-                .Select(t => (t.idx, busid: long.Parse(t.busid)))
-                .ToList();
-
-            var ids = busses.Select(x => x.busid).ToArray();
-            var remainders = busses.Select(x => (int)x.busid - x.idx).ToArray();
-
-            var bestTime = ChineseRemainderTheorem.Solve(ids, remainders);
-
-            return bestTime.ToString();
-        }
+        _input = File.ReadAllLines(InputFilePath);
+        _ids = _input[1].ParseInts();
     }
 
-    public static class ChineseRemainderTheorem
+    public override async ValueTask<string> Solve_1()
     {
-        public static long Solve(long[] n, int[] a)
+        var time = int.Parse(_input[0]);
+
+        for (var i = time; i < int.MaxValue; i++)
         {
-            long prod = n.Aggregate(1L, (i, j) => i * j);
-            long p;
-            long sm = 0;
-            for (int i = 0; i < n.Length; i++)
+            if (_ids.Any(id => i % id == 0))
             {
-                p = prod / n[i];
-                sm += a[i] * ModInverse(p, n[i]) * p;
+                return (_ids.First(id => i % id == 0) * (i - time)).ToString();
             }
-            return sm % prod;
         }
 
-        private static long ModularMultiplicativeInverse(long a, long mod)
-        {
-            long b = a % mod;
+        return "_";
+    }
 
-            for (int x = 1; x < mod; x++)
-            {
-                if ((b * x) % mod == 1)
-                {
-                    return x;
-                }
-            }
-            return 1L;
-        }
-        private static long ModInverse(long number, long modulo)
-        {
-            if (number < 1)
-                Throw(nameof(number));
-            if (modulo < 2)
-                Throw(nameof(modulo));
+    public override async ValueTask<string> Solve_2()
+    {
+        var busses = _input[1].Split(",")
+            .Select((busid, idx) => (idx, busid))
+            .Where(t => t.busid != "x")
+            .Select(t => (t.idx, busid: long.Parse(t.busid)))
+            .ToList();
 
-            long n = number;
-            long m = modulo, v = 0, d = 1;
-            while (n > 0)
-            {
-                long t = m / n, x = n;
-                n = m % x;
-                m = x;
-                x = d;
-                d = checked(v - t * x);
-                v = x;
-            }
-            long result = v % modulo;
-            return result < 0 ? result + modulo : result;
+        var moduli = busses.Select(x => x.busid).ToArray();
+        var remainders = busses.Select(x => x.busid - x.idx).ToArray();
 
-            static void Throw(string issue)
-                => throw new ArgumentOutOfRangeException(issue);
-        }
+        var bestTime = ChineseRemainderTheorem.Solve(moduli, remainders);
+
+        return bestTime.ToString();
     }
 }

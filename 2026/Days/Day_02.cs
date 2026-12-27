@@ -5,7 +5,7 @@ namespace AoC_2026.Days;
 public sealed class Day_02 : BaseDay
 {
     private readonly string _input;
-    private static readonly string _waypoints = "roygbvroygbv";
+    private static readonly string Waypoints = "roygbvroygbv";
 
     public Day_02()
     {
@@ -19,7 +19,7 @@ public sealed class Day_02 : BaseDay
 
     private static int DistanceToNext(int position, char next)
     {
-        var searchWindow = _waypoints.AsSpan()[(position % 6)..];
+        var searchWindow = Waypoints.AsSpan()[(position % 6)..];
         return searchWindow.IndexOf(next, 1);
     }
 

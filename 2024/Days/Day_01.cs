@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2024.Days;
 
@@ -13,15 +13,15 @@ public sealed class Day_01 : BaseDay
 
     public override async ValueTask<string> Solve_1()
     {
-        var left = _input.Select2((a, b) => a).Order();
-        var right = _input.Select2((a, b) => b).Order();
+        var left = _input.Select2((l, _) => l).Order();
+        var right = _input.Select2((_, r) => r).Order();
         return left.Zip(right).Sum(it => Math.Abs(it.First - it.Second)).ToString();
     }
 
     public override async ValueTask<string> Solve_2()
     {
-        var rightFrequencies = _input.Select2((a, b) => b).CountBy(x => x).ToDictionary();
-        var left = _input.Select2((a, b) => a);
+        var rightFrequencies = _input.Select2((_, r) => r).CountBy(x => x).ToDictionary();
+        var left = _input.Select2((l, _) => l);
         return left.Sum(x => x * rightFrequencies.GetValueOrDefault(x)).ToString();
     }
 }

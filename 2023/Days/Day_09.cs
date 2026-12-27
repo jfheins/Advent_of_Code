@@ -1,10 +1,9 @@
-﻿using Core;
-
+using Core;
 using NoAlloq;
 
 namespace AoC_2023.Days;
 
-public sealed partial class Day_09 : BaseDay
+public sealed class Day_09 : BaseDay
 {
     private readonly int[][] _input;
 
@@ -20,7 +19,6 @@ public sealed partial class Day_09 : BaseDay
 
     public override async ValueTask<string> Solve_2()
     {
-
         return _input.SelectArray(ExtrapolateLeft).Sum().ToString();
     }
 
@@ -28,7 +26,7 @@ public sealed partial class Day_09 : BaseDay
     {
         Span<int> seq = stackalloc int[sequence.Length];
         sequence.CopyTo(seq);
-        Span<int> diff = seq;
+        var diff = seq;
         while (diff.ContainsAnyExcept(0))
         {
             for (var i = 0; i < diff.Length - 1; i++)
@@ -42,10 +40,10 @@ public sealed partial class Day_09 : BaseDay
     {
         Span<int> seq = stackalloc int[sequence.Length];
         sequence.CopyTo(seq);
-        Span<int> diff = seq;
+        var diff = seq;
         while (diff.ContainsAnyExcept(0))
         {
-            for (int i = diff.Length - 1; i >= 1; i--)
+            for (var i = diff.Length - 1; i >= 1; i--)
                 diff[i] = diff[i] - diff[i - 1];
             diff = diff[1..];
         }

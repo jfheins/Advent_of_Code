@@ -1,59 +1,57 @@
-﻿using Core;
 using System.Drawing;
+using Core;
 
-namespace AoC_2021.Days
+namespace AoC_2021.Days;
+
+public sealed class Day_25 : BaseDay
 {
-    public class Day_25 : BaseDay
+    private readonly FiniteGrid2D<char> _grid;
+
+    public Day_25()
     {
-        private FiniteGrid2D<char> _grid;
+        _grid = Grid2D.FromFile(InputFilePath);
+    }
 
-        public Day_25()
+    public override async ValueTask<string> Solve_1()
+    {
+        var steps = 0;
+        // Key = Source
+        var moves = new Dictionary<Point, (Point to, char c)>();
+        do
         {
-            _grid = Grid2D.FromFile(InputFilePath);
-        }
-
-        public override async ValueTask<string> Solve_1()
-        {
-            var steps = 0;
-            // Key = Source
-            var moves = new Dictionary<Point, (Point to, char c)>();
-            do
+            moves.Clear();
+            steps++;
+            var eastMoves = new HashSet<Point>();
+            foreach (var cc in _grid.Where(it => it.value == '>'))
             {
-                moves.Clear();
-                steps++;
-                var eastMoves = new HashSet<Point>();
-                foreach (var cc in _grid.Where(it => it.value == '>'))
+                var neighbor = _grid.Wrap(cc.pos.MoveTo(Direction.Right));
+                if (_grid[neighbor] == '.')
                 {
-                    var neighbor = _grid.Wrap(cc.pos.MoveTo(Direction.Right));
-                    if (_grid[neighbor] == '.')
-                    {
-                        moves.Add(cc.pos, (neighbor, '>'));
-                        eastMoves.Add(neighbor);
-                    }
+                    moves.Add(cc.pos, (neighbor, '>'));
+                    eastMoves.Add(neighbor);
                 }
-                foreach (var cc in _grid.Where(it => it.value == 'v'))
-                {
-                    var neighbor = _grid.Wrap(cc.pos.MoveTo(Direction.Down));
-                    if ((_grid[neighbor] == '.' && !eastMoves.Contains(neighbor))
-                        || (_grid[neighbor] == '>' && moves.ContainsKey(neighbor)))
-                        moves.Add(cc.pos, (neighbor, 'v'));
-                }
-                if (moves.Count > 0)
-                {
-                    foreach (var sourceField in moves.Keys)
-                        _grid[sourceField] = '.';
+            }
+            foreach (var cc in _grid.Where(it => it.value == 'v'))
+            {
+                var neighbor = _grid.Wrap(cc.pos.MoveTo(Direction.Down));
+                if ((_grid[neighbor] == '.' && !eastMoves.Contains(neighbor))
+                    || (_grid[neighbor] == '>' && moves.ContainsKey(neighbor)))
+                    moves.Add(cc.pos, (neighbor, 'v'));
+            }
+            if (moves.Count > 0)
+            {
+                foreach (var sourceField in moves.Keys)
+                    _grid[sourceField] = '.';
 
-                    foreach (var (to, c) in moves.Values)
-                        _grid[to] = c;
+                foreach (var (to, c) in moves.Values)
+                    _grid[to] = c;
+            }
+        } while (moves.Count > 0);
+        return steps.ToString();
+    }
 
-                }
-            } while (moves.Count > 0);
-            return steps.ToString();
-        }
-
-        public override async ValueTask<string> Solve_2()
-        {
-            return "DIY";
-        }
+    public override async ValueTask<string> Solve_2()
+    {
+        return "DIY";
     }
 }

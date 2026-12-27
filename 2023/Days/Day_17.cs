@@ -1,5 +1,6 @@
-﻿using Core;
 using System.Drawing;
+using System.Globalization;
+using Core;
 
 namespace AoC_2023.Days;
 
@@ -18,7 +19,7 @@ public sealed class Day_17 : BaseDay
         var goal = _grid.BottomRight;
         var initial = (_grid.TopLeft, (Direction)11);
         var res = s.FindFirst(initial, p => p.pos == goal, node => node.pos.ManhattanDistTo(goal));
-        return res!.Cost.ToString();
+        return res!.Cost.ToString(CultureInfo.InvariantCulture);
     }
 
     public override async ValueTask<string> Solve_2()
@@ -27,7 +28,7 @@ public sealed class Day_17 : BaseDay
         var goal = _grid.BottomRight;
         var initial = (_grid.TopLeft, (Direction)11);
         var res = s.FindFirst(initial, p => p.pos == goal, node => node.pos.ManhattanDistTo(goal));
-        return res!.Cost.ToString();
+        return res!.Cost.ToString(CultureInfo.InvariantCulture);
     }
 
     private IEnumerable<((Point pos, Direction d), float)> Expander1((Point pos, Direction d) node)

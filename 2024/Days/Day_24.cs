@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 
 namespace AoC_2024.Days;
 
@@ -33,7 +33,7 @@ public sealed class Day_24 : BaseDay
             known.Add(res.var, res.value);
         }
 
-        return known.Where(it => it.Key.StartsWith('z')).OrderByDescending(it => it.Key)
+        return known.Where(it => it.Key.StartsWith('z')).OrderByDescending(it => it.Key, StringComparer.Ordinal)
             .Aggregate(0L, (a, b) => (a << 1) | (b.Value & 1L)).ToString();
     }
 
@@ -72,7 +72,7 @@ public sealed class Day_24 : BaseDay
 
     public override async ValueTask<string> Solve_2()
     {
-        for (int i = 1; i < 44; i++)
+        for (var i = 1; i < 44; i++)
         {
             var test = 1L << i;
             var calc = CalcFast(test, test);
@@ -80,7 +80,7 @@ public sealed class Day_24 : BaseDay
                 Console.WriteLine($"Input 1 << {i}, expected {test * 2}, got {calc}");
         }
 
-        var xx = new[] {"wpd", "z11", "jqf", "skh", "mdd", "z19", "wts", "z37"};
+        var xx = new[] { "wpd", "z11", "jqf", "skh", "mdd", "z19", "wts", "z37" };
         return string.Join(",", xx.Order());
     }
 
@@ -299,7 +299,7 @@ public sealed class Day_24 : BaseDay
         z |= (qmb ^ qpc) << 07;
         var gvj = y10 & x10;
         var qqw = fws | gvj;
-        var gkc = y11 ^ x11; 
+        var gkc = y11 ^ x11;
         var wpd = qqw & gkc; // wpd, z11
         var dpf = y11 & x11;
         var dtq = wpd | dpf;

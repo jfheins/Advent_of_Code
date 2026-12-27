@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 using static MoreLinq.Extensions.SplitExtension;
 
 namespace AoC_2025.Days;

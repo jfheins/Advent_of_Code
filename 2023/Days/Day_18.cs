@@ -1,5 +1,5 @@
-﻿using Core;
 using System.Drawing;
+using Core;
 
 namespace AoC_2023.Days;
 
@@ -25,9 +25,9 @@ public sealed class Day_18 : BaseDay
     private static string Solve(IEnumerable<(Direction d, int dist)> instructions)
     {
         var borderPoints = instructions
-            .RunningFold(Point.Empty, (point, step) => point.MoveTo(step.d, step.dist))
-            .Prepend(Point.Empty).ToList();
-        var polygon =  borderPoints.PickTheorem();
+            .RunningFoldWithSeed(Point.Empty, (point, step) => point.MoveTo(step.d, step.dist))
+            .ToList();
+        var polygon = borderPoints.PickTheorem();
         return (polygon.Edge + polygon.Inside).ToString();
     }
 

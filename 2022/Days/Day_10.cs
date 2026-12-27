@@ -1,68 +1,60 @@
-﻿using System;
-using System.Diagnostics;
-using System.Drawing;
-using System.Numerics;
-
 using Core;
 
-using Microsoft.VisualBasic.FileIO;
+namespace AoC_2022.Days;
 
-namespace AoC_2022.Days
+public sealed class Day_10 : BaseDay
 {
-    public sealed class Day_10 : BaseDay
+    private readonly List<string> _input;
+
+    public Day_10()
     {
-        private readonly List<string> _input;
+        _input = File.ReadAllLines(InputFilePath).ToList();
+    }
 
-        public Day_10()
+    public override async ValueTask<string> Solve_1()
+    {
+        var currentCycle = 1;
+        var register = 1;
+        var lineIdx = 0;
+        int? carryOver = null;
+        var signalStrength = 0;
+        var crtLine = new char[40];
+        Console.WriteLine();
+
+        while (true)
         {
-            _input = File.ReadAllLines(InputFilePath).ToList();
-        }
+            var crtPos = (currentCycle - 1) % 40;
+            var sprite = Math.Abs(register - crtPos) > 1 ? ' ' : '█';
+            crtLine[crtPos] = sprite;
+            if (crtPos == 39)
+                Console.WriteLine(crtLine);
 
-        public override async ValueTask<string> Solve_1()
-        {
-            var currentCycle = 1;
-            var register = 1;
-            var lineIdx = 0;
-            int? carryOver = null;
-            var signalStrength = 0;
-            var crtLine = new char[40];
-            Console.WriteLine();
+            if ((currentCycle + 20) % 40 == 0)
+                signalStrength += currentCycle * register;
 
-            while (true)
+            if (carryOver == null)
             {
-                var crtPos = (currentCycle - 1) % 40;
-                var sprite = Math.Abs(register - crtPos) > 1 ? ' ' : '█';
-                crtLine[crtPos] = sprite;
-                if (crtPos == 39)
-                    Console.WriteLine(crtLine);
-                
-                if((currentCycle + 20) % 40 == 0)
-                    signalStrength += currentCycle * register;
-                
-                if (carryOver == null)
-                {
-                    if (lineIdx == _input.Count) // EOF
-                        break;
-                    var line = _input[lineIdx++];
-                    if (line.StartsWith("addx"))
-                        carryOver = line.ParseInts(1).First();
-                }
-                else
-                {
-                    register += carryOver.Value;
-                    carryOver = null;
-                }
-                currentCycle++;
+                if (lineIdx == _input.Count) // EOF
+                    break;
+                var line = _input[lineIdx++];
+                if (line.StartsWith("addx"))
+                    carryOver = line.ParseInts(1).First();
             }
-
-            Console.WriteLine();
-            return signalStrength.ToString();
+            else
+            {
+                register += carryOver.Value;
+                carryOver = null;
+            }
+            currentCycle++;
         }
 
+        Console.WriteLine();
+        return signalStrength.ToString();
+    }
 
-        public override async ValueTask<string> Solve_2()
-        {
-            return "^= See top =^";
-        }
+
+    public override async ValueTask<string> Solve_2()
+    {
+        return "^= See top =^";
     }
 }
