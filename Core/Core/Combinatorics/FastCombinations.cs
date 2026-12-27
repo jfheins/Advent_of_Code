@@ -35,7 +35,9 @@ public sealed class FastCombinations<T> : IEnumerable<IReadOnlyList<T>>
         Type = type;
         Count = type == GenerateOption.WithoutRepetition
             ? Binomial(_values.Length, lowerIndex)
-            : _values.Length == 0 ? (lowerIndex == 0 ? 1 : 0) : Binomial(_values.Length + lowerIndex - 1, lowerIndex);
+            : _values.Length == 0
+                ? (lowerIndex == 0 ? 1 : 0)
+                : Binomial(_values.Length + lowerIndex - 1, lowerIndex);
     }
 
     /// <summary>Number of items to choose from (n).</summary>

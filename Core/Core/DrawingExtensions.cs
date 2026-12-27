@@ -1,16 +1,15 @@
-﻿using System.Drawing;
+using System.Drawing;
 
-namespace Core
+namespace Core;
+
+public static class DrawingExtensions
 {
-    public static class DrawingExtensions
-    {
-        public static Rectangle Clone(this Rectangle rect) => new Rectangle(rect.Location, rect.Size);
+    public static Rectangle Clone(this Rectangle rect) => new Rectangle(rect.Location, rect.Size);
 
-        public static Rectangle InflatedCopy(this Rectangle rect, int width, int height)
-        {
-            var newRect = new Rectangle(rect.Location, rect.Size);
-            newRect.Inflate(width, height);
-            return newRect;
-        }
+    public static Rectangle InflatedCopy(this Rectangle rect, int width, int height)
+    {
+        var newRect = new Rectangle(rect.Location, rect.Size);
+        newRect.Inflate(width, height);
+        return newRect;
     }
 }

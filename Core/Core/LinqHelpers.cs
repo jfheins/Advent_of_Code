@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.Specialized;
@@ -37,7 +37,7 @@ public static class LinqHelpers
     public static IEnumerable<int> IndexWhereOn(this BitVector32 source)
     {
         var data = source.Data;
-        for (int i = 0; i < 32; i++)
+        for (var i = 0; i < 32; i++)
         {
             if ((data & (1 << i)) != 0)
                 yield return i;
@@ -68,12 +68,12 @@ public static class LinqHelpers
     }
 
     [SuppressMessage("Design", "CA1062:Validate arguments of public methods")]
-    public static TValue GetOrAdd<TKey, TValue>(this IDictionary<TKey, TValue> dict, TKey key, Func<TKey, TValue> factory) where TKey : notnull
+    public static TValue GetOrAdd<TKey, TValue>(this IDictionary<TKey, TValue> dict, TKey key, Func<TKey, TValue> factory)
+        where TKey : notnull
     {
         if (dict.TryGetValue(key, out var data))
             return data;
-        else
-            return dict[key] = factory(key);
+        return dict[key] = factory(key);
     }
 
     [SuppressMessage("Design", "CA1062:Validate arguments of public methods")]
@@ -81,8 +81,7 @@ public static class LinqHelpers
     {
         if (dict.TryGetValue(key, out var data))
             return data;
-        else
-            return dict[key] = defaultValue;
+        return dict[key] = defaultValue;
     }
 
     [SuppressMessage("Design", "CA1062:Validate arguments of public methods")]
@@ -112,7 +111,10 @@ public static class LinqHelpers
 
     [SuppressMessage("Design", "CA1062:Validate arguments of public methods")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void AddOrModify<TKey, TValue>(this IDictionary<TKey, TValue> dict, TKey key, TValue initValue, Func<TValue, TValue> modifier) where TKey : notnull
+    public static void AddOrModify<TKey, TValue>(this IDictionary<TKey, TValue> dict,
+        TKey key,
+        TValue initValue,
+        Func<TValue, TValue> modifier) where TKey : notnull
     {
         if (dict.TryGetValue(key, out var data))
             dict[key] = modifier(data);
@@ -122,7 +124,10 @@ public static class LinqHelpers
 
     [SuppressMessage("Design", "CA1062:Validate arguments of public methods")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void AddOrModifyAction<TKey, TValue>(this IDictionary<TKey, TValue> dict, TKey key, Func<TValue> initValueFactory, Action<TValue> modifier) where TKey : notnull
+    public static void AddOrModifyAction<TKey, TValue>(this IDictionary<TKey, TValue> dict,
+        TKey key,
+        Func<TValue> initValueFactory,
+        Action<TValue> modifier) where TKey : notnull
     {
         if (dict.TryGetValue(key, out var data))
             modifier(data);
@@ -149,7 +154,7 @@ public static class LinqHelpers
             b = b.ToList();
         }
 
-        return a.SelectMany(x => b, (x, y) => (x, y));
+        return a.SelectMany(_ => b, (x, y) => (x, y));
     }
 
     public static long Product(this IEnumerable<int> source)
@@ -174,6 +179,7 @@ public static class LinqHelpers
     {
         return source.Aggregate(LowestCommonMulti);
     }
+
     public static long LowestCommonMulti(long a, long b)
     {
         return Math.Abs(a * b) / GreatestCommonDivisor(a, b);
@@ -183,6 +189,7 @@ public static class LinqHelpers
     {
         return source.Aggregate(GreatestCommonDivisor);
     }
+
     public static long GreatestCommonDivisor(long a, long b)
     {
         return b == 0 ? a : GreatestCommonDivisor(b, a % b);
@@ -193,6 +200,7 @@ public static class LinqHelpers
         var rem = x % ringSize;
         return rem < 0 ? rem + ringSize : rem;
     }
+
     public static long Modulo(this long x, long ringSize)
     {
         var rem = x % ringSize;
@@ -211,6 +219,7 @@ public static class LinqHelpers
     {
         return source.MinMax(x => x);
     }
+
     public static (T min, T max) MinMax<T>(params T[] source)
     {
         Debug.Assert(source.Length > 0);
@@ -239,8 +248,8 @@ public static class LinqHelpers
         var res = e.MoveNext();
         Debug.Assert(res);
 
-        T first = e.Current;
-        T last = e.Current;
+        var first = e.Current;
+        var last = e.Current;
 
         while (e.MoveNext())
             last = e.Current;
@@ -262,14 +271,14 @@ public static class LinqHelpers
     public static bool AreAllDistinct<T>(this IEnumerable<T> source) where T : IEquatable<T>
     {
         var seen = new HashSet<T>();
-        return source.All(item => seen.Add(item));
+        return source.All(seen.Add);
     }
 
     public static bool AreAllDistinct2<T>(this IList<T> source) where T : IEquatable<T>
     {
-        for (int i = 0; i < source.Count - 1; i++)
+        for (var i = 0; i < source.Count - 1; i++)
         {
-            for (int j = i + 1; j < source.Count; j++)
+            for (var j = i + 1; j < source.Count; j++)
             {
                 if (source[i].Equals(source[j]))
                     return false;
@@ -294,6 +303,7 @@ public static class LinqHelpers
     }
 
     public static T? FirstOrNull<T>(this IEnumerable<T> source) where T : struct => source.Cast<T?>().FirstOrDefault();
+
     public static T? FirstOrNull<T>(this IEnumerable<T> source, Func<T, bool> predicate) where T : struct
         => source.Cast<T?>().FirstOrDefault(it => predicate(it!.Value), null);
 
@@ -371,6 +381,7 @@ public static class LinqHelpers
     }
 
     public static IEnumerable<(T item, int count)> Histogram<T>(this IEnumerable<T> source) => source.Histogram(x => x);
+
     public static IEnumerable<(TKey item, int count)> Histogram<T, TKey>(this IEnumerable<T> source, Func<T, TKey> keySelector)
         => source.ToLookup(keySelector).Select(group => (group.Key, group.Count()));
 
@@ -499,6 +510,7 @@ public static class LinqHelpers
             yield return sum;
         }
     }
+
     public static IEnumerable<long> CumulativeSum(this IEnumerable<long> sequence)
     {
         Contract.Assert(sequence != null, nameof(sequence));
@@ -509,6 +521,7 @@ public static class LinqHelpers
             yield return sum;
         }
     }
+
     public static IEnumerable<(int x, int y, T value)> WithXY<T>(this IEnumerable<IEnumerable<T>> sequence)
         => sequence.SelectMany((line, y) => line.Select((item, x) => (x, y, item)));
 
@@ -681,11 +694,8 @@ public static class LinqHelpers
             source.RemoveAt(source.Count - 1);
             return true;
         }
-        else
-        {
-            item = default;
-            return false;
-        }
+        item = default;
+        return false;
     }
 
     public static int IndexOf<T>(this ReadOnlySpan<T> source, T value, int start) where T : IEquatable<T>
@@ -734,7 +744,6 @@ public static class LinqHelpers
     public static IEnumerable<TResult> ZipMany<T, TResult>(this IReadOnlyList<IEnumerable<T>> sequences, Func<T[], TResult> resultSelector)
     {
         var enumerators = sequences.Select(s => s.GetEnumerator()).ToArray();
-        var items = new T[enumerators.Length];
         while (enumerators.All(e => e.MoveNext()))
             yield return resultSelector(enumerators.Select(e => e.Current).ToArray());
     }

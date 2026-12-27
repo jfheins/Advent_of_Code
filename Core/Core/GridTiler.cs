@@ -18,9 +18,9 @@ public class GridTiler
 
         var tileCountX = 1 + _bounds.Width / TileWidth;
         var tileCountY = 1 + _bounds.Height / TileHeight;
-        
+
         _points = new List<Point>[tileCountX][];
-        for (var x = 0; x < tileCountX; x++) 
+        for (var x = 0; x < tileCountX; x++)
             _points[x] = new List<Point>?[tileCountY];
 
         foreach (var p in points)
@@ -34,17 +34,17 @@ public class GridTiler
     {
         var topLeft = pos.MoveBy(-manhattanRadius, -manhattanRadius);
         var topLeftTile = PointToTile(topLeft);
-        
+
         var bottomRight = pos.MoveBy(manhattanRadius, manhattanRadius);
         var bottomRightTile = PointToTile(bottomRight);
         var result = Enumerable.Empty<Point>();
-        
+
         for (var tileX = topLeftTile.x; tileX <= bottomRightTile.x; tileX++)
         {
-            for (var tileY = topLeftTile.y; tileY <= bottomRightTile.y; tileY++) 
+            for (var tileY = topLeftTile.y; tileY <= bottomRightTile.y; tileY++)
                 result = result.Concat(GetPointsOnTile(tileX, tileY));
         }
-        
+
         return result.Where(p => p.ManhattanDistTo(pos) <= manhattanRadius);
     }
 
@@ -53,7 +53,7 @@ public class GridTiler
 
     public IReadOnlyCollection<Point> GetPointsOnTile(int x, int y)
     {
-        IReadOnlyCollection<Point>? list = _points.ElementAtOrDefault(x)?.ElementAtOrDefault(y); 
+        IReadOnlyCollection<Point>? list = _points.ElementAtOrDefault(x)?.ElementAtOrDefault(y);
         return list ?? Array.Empty<Point>();
     }
 }

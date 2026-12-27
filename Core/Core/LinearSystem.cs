@@ -10,10 +10,13 @@ public enum LinearSolutionStatus
 {
     /// <summary>Exactly one solution, and every component is an integer.</summary>
     Unique,
+
     /// <summary>Exactly one solution, but at least one component is a proper fraction.</summary>
     UniqueNonInteger,
+
     /// <summary>No solution exists.</summary>
     Inconsistent,
+
     /// <summary>Infinitely many solutions (rank is lower than the number of unknowns).</summary>
     Underdetermined,
 }

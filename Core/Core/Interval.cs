@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -30,7 +30,8 @@ public readonly record struct Interval : IEnumerable<int>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     public static Interval FromInclusiveBounds(int start, int end) => new(start, end + 1);
-    public static Interval FromInclusiveBoundsOrInverse(int start, int end) 
+
+    public static Interval FromInclusiveBoundsOrInverse(int start, int end)
         => start < end ? new(start, end + 1) : new(end, start + 1);
 
     public static Interval? Create(int start, int end) => start < end ? new Interval(start, end) : null;
@@ -50,7 +51,6 @@ public readonly record struct Interval : IEnumerable<int>
     /// By definition, return false if one interval is empty.
     /// </summary>
     /// <param name="other">Other interval</param>
-    /// <returns></returns>
     public bool OverlapsWith(Interval other) => Start < other.End && other.Start < End;
 
     public (Interval? prefix, Interval? intersection, Interval? suffix) Intersect(Interval other)

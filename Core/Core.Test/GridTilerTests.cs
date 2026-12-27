@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Drawing;
 using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Core.Test;
 
@@ -18,7 +18,7 @@ public class GridTilerTests
         Assert.AreEqual(0, tiler.GetPointsOnTile(1, 1).Count);
         Assert.AreEqual(1, tiler.GetPointsOnTile(2, 2).Count);
     }
-    
+
     [TestMethod]
     public void GetNeighborhood()
     {
@@ -28,7 +28,7 @@ public class GridTilerTests
         Assert.AreEqual(0, tiler.GetNeighborhood(new Point(8, 8), 1).Count());
         Assert.AreEqual(1, tiler.GetNeighborhood(new Point(8, 8), 2).Count());
     }
-    
+
     [TestMethod]
     public void TestDiamond()
     {
@@ -40,7 +40,7 @@ public class GridTilerTests
             for (var dy = -12; dy < 12; dy++)
                 allPoints.Add(origin.MoveBy(dx, dy));
         }
-        
+
         var tiler = new GridTiler(allPoints, new Rectangle(0, 0, 160, 160));
 
         for (var i = 0; i < 12; i++)

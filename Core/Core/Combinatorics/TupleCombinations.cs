@@ -1,153 +1,149 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Runtime.CompilerServices;
 
-namespace Core.Combinatorics
+namespace Core.Combinatorics;
+
+public class TupleCombinations2<T> : IEnumerable<ValueTuple<T, T>> where T : notnull
 {
-    public class TupleCombinations2<T> : IEnumerable<ValueTuple<T, T>> where T : notnull
+    public IReadOnlyList<T> SourceValues { get; }
+
+    public TupleCombinations2(IReadOnlyList<T> sourceValues)
     {
-        public IReadOnlyList<T> SourceValues { get; }
+        if (sourceValues.Count < 2)
+            throw new InvalidOperationException("Source collection must contain at east 2 elements");
 
-        public TupleCombinations2(IReadOnlyList<T> sourceValues)
-        {
-            if (sourceValues.Count < 2)            
-                throw new InvalidOperationException("Source collection must contain at east 2 elements");
-            
-            SourceValues = sourceValues;
-        }
-
-        public IEnumerator<(T, T)> GetEnumerator()
-        {
-            return new Enumerator(SourceValues);
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return new Enumerator(SourceValues);
-        }
-
-        private struct Enumerator : IEnumerator<ValueTuple<T, T>> 
-        {
-            private readonly IReadOnlyList<T> values;
-            private int IndexA;
-            private int IndexB;
-
-            public Enumerator(IReadOnlyList<T> values) : this()
-            {
-                this.values = values;
-                IndexA = 0;
-                IndexB = 0;
-            }
-
-            public (T, T) Current => (values[IndexA], values[IndexB]);
-
-            object IEnumerator.Current => Current;
-
-            public void Dispose() { }
-
-            public bool MoveNext()
-            {
-                if (IndexB < values.Count - 1)
-                {
-                    IndexB++;
-                    return true;
-                }
-                else if (IndexA < values.Count - 2)
-                {
-                    IndexA++;
-                    IndexB = IndexA + 1;
-                    return true;
-                }
-                return false;
-            }
-
-            public void Reset()
-            {
-                IndexA = 0;
-                IndexB = 0;
-            }
-        }
+        SourceValues = sourceValues;
     }
 
-    public class TupleCombinations3<T> : IEnumerable<ValueTuple<T, T, T>> where T : notnull
+    public IEnumerator<(T, T)> GetEnumerator()
     {
-        public IReadOnlyList<T> SourceValues { get; }
+        return new Enumerator(SourceValues);
+    }
 
-        public TupleCombinations3(IReadOnlyList<T> sourceValues)
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return new Enumerator(SourceValues);
+    }
+
+    private struct Enumerator : IEnumerator<ValueTuple<T, T>>
+    {
+        private readonly IReadOnlyList<T> _values;
+        private int _indexA;
+        private int _indexB;
+
+        public Enumerator(IReadOnlyList<T> values) : this()
         {
-            if (sourceValues.Count < 3)
-                throw new InvalidOperationException("Source collection must contain at least 3 elements");
-
-            SourceValues = sourceValues;
+            _values = values;
+            _indexA = 0;
+            _indexB = 0;
         }
 
-        public IEnumerator<(T, T, T)> GetEnumerator()
+        public (T, T) Current => (_values[_indexA], _values[_indexB]);
+
+        object IEnumerator.Current => Current;
+
+        public void Dispose() { }
+
+        public bool MoveNext()
         {
-            return new Enumerator(SourceValues);
+            if (_indexB < _values.Count - 1)
+            {
+                _indexB++;
+                return true;
+            }
+            if (_indexA < _values.Count - 2)
+            {
+                _indexA++;
+                _indexB = _indexA + 1;
+                return true;
+            }
+            return false;
         }
 
-        IEnumerator IEnumerable.GetEnumerator()
+        public void Reset()
         {
-            return new Enumerator(SourceValues);
+            _indexA = 0;
+            _indexB = 0;
+        }
+    }
+}
+
+public class TupleCombinations3<T> : IEnumerable<ValueTuple<T, T, T>> where T : notnull
+{
+    public IReadOnlyList<T> SourceValues { get; }
+
+    public TupleCombinations3(IReadOnlyList<T> sourceValues)
+    {
+        if (sourceValues.Count < 3)
+            throw new InvalidOperationException("Source collection must contain at least 3 elements");
+
+        SourceValues = sourceValues;
+    }
+
+    public IEnumerator<(T, T, T)> GetEnumerator()
+    {
+        return new Enumerator(SourceValues);
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return new Enumerator(SourceValues);
+    }
+
+    private struct Enumerator : IEnumerator<ValueTuple<T, T, T>>
+    {
+        private readonly IReadOnlyList<T> _values;
+        private int _indexA;
+        private int _indexB;
+        private int _indexC;
+
+        public Enumerator(IReadOnlyList<T> values) : this()
+        {
+            _values = values;
+            _indexA = 0;
+            _indexB = 1;
+            _indexC = 1;
         }
 
-        private struct Enumerator : IEnumerator<ValueTuple<T, T, T>>
+        public (T, T, T) Current => (_values[_indexA], _values[_indexB], _values[_indexC]);
+
+        object IEnumerator.Current => Current;
+
+        public void Dispose() { }
+
+        public bool MoveNext()
         {
-            private readonly IReadOnlyList<T> values;
-            private int IndexA;
-            private int IndexB;
-            private int IndexC;
+            var maxc = _values.Count - 1;
+            var maxb = _values.Count - 2;
+            var maxa = _values.Count - 3;
 
-            public Enumerator(IReadOnlyList<T> values) : this()
+            if (_indexC < maxc)
             {
-                this.values = values;
-                IndexA = 0;
-                IndexB = 1;
-                IndexC = 1;
+                _indexC++;
+                return true;
             }
-
-            public (T, T, T) Current => (values[IndexA], values[IndexB], values[IndexC]);
-
-            object IEnumerator.Current => Current;
-
-            public void Dispose() { }
-
-            public bool MoveNext()
+            if (_indexB < maxb)
             {
-                var maxc = values.Count - 1;
-                var maxb = values.Count - 2;
-                var maxa = values.Count - 3;
-
-                if (IndexC < maxc)
-                {
-                    IndexC++;
-                    return true;
-                }
-                else if (IndexB < maxb)
-                {
-                    IndexB++;
-                    IndexC = IndexB + 1;
-                    return true;
-                }
-                else if (IndexA < maxa)
-                {
-                    IndexA++;
-                    IndexB = IndexA + 1;
-                    IndexC = IndexA + 2;
-                    return true;
-                }
-                return false;
+                _indexB++;
+                _indexC = _indexB + 1;
+                return true;
             }
-
-            public void Reset()
+            if (_indexA < maxa)
             {
-                IndexA = 0;
-                IndexB = 1;
-                IndexC = 1;
+                _indexA++;
+                _indexB = _indexA + 1;
+                _indexC = _indexA + 2;
+                return true;
             }
+            return false;
+        }
+
+        public void Reset()
+        {
+            _indexA = 0;
+            _indexB = 1;
+            _indexC = 1;
         }
     }
 }

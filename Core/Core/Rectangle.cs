@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Runtime.CompilerServices;
 
 namespace Core;
 
@@ -21,9 +20,7 @@ public class Rectangle2D(Point topLeft, int width, int height)
     public long Area => Width * (long)Height;
 
     public Rectangle2D(int x, int y, int width, int height)
-        : this(new Point(x, y), width, height)
-    {
-    }
+        : this(new Point(x, y), width, height) { }
 
     public Point Center => new(TopLeft.X + Width / 2, TopLeft.Y + Height / 2);
 

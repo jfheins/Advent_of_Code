@@ -20,7 +20,7 @@ public static class AlgebraHelpers
         var ca = new Point(c.X - a.X, c.Y - a.Y);
         return Math.Sign(ba.Cross(ca));
     }
-    
+
     /// <summary>
     /// Check if line segments (a,b) and (c,d) properly intersect
     /// Proper intersection means segments cross each other (not just touching at endpoints)
@@ -31,11 +31,11 @@ public static class AlgebraHelpers
         var ob = Orient(c, d, b);
         var oc = Orient(a, b, c);
         var od = Orient(a, b, d);
-        
+
         // Proper intersection exists iff opposite signs
         return oa * ob < 0 && oc * od < 0;
     }
-    
+
     /// <summary>
     /// Check if a point is inside a polygon using the winding number algorithm
     /// The polygon should be closed (first point == last point)
@@ -44,7 +44,7 @@ public static class AlgebraHelpers
     {
         var windingNumber = 0;
         var a = polygon.Last();
-        
+
         foreach (var b in polygon)
         {
             if (a.Y <= point.Y)
@@ -65,8 +65,7 @@ public static class AlgebraHelpers
             }
             a = b;
         }
-        
+
         return windingNumber != 0;
     }
 }
-

@@ -5,7 +5,7 @@ using System.Linq;
 namespace Core;
 
 /// <summary>
-/// Result of <see cref="LinearSystem.SolveSparse{TVar}(IEnumerable{ValueTuple{IEnumerable{ValueTuple{TVar, double}}, double}}, double)"/>.
+/// Result of <see cref="LinearSystem.SolveSparse{TVar}(IEnumerable{(System.Collections.Generic.IEnumerable{(TVar, double)}, double)}, double)"/>.
 /// Even when <see cref="Status"/> is <see cref="LinearSolutionStatus.Underdetermined"/>,
 /// <see cref="Determined"/> contains every variable whose value is uniquely fixed by the equations.
 /// Values within epsilon of an integer are snapped to it.

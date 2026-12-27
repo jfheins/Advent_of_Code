@@ -1,35 +1,33 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Collections.Generic;
 using System.Linq;
 using Core.Combinatorics;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Core.Test
+namespace Core.Test;
+
+[TestClass]
+public class CombinatoricsTests
 {
-    [TestClass]
-    public class CombinatoricsTests
+    [TestMethod]
+    public void PermutationsWork()
     {
-        [TestMethod]
-        public void PermutationsWork()
+        var perm = new Permutations<int>(new[] { 1, 2, 3 }).ToList();
+
+        Assert.AreEqual(6, perm.Count);
+        foreach (var item in perm)
         {
-            var perm = new Permutations<int>(new int[] { 1, 2, 3 }).ToList();
-
-            Assert.AreEqual(6, perm.Count);
-            foreach (var item in perm)
-            {
-                Assert.AreEqual(6, item.Sum());
-            }
+            Assert.AreEqual(6, item.Sum());
         }
+    }
 
-        [TestMethod]
-        public void PermutationsWithRepetitionWork()
-        {
-            var set = new int[] { 1, 2, 3, 3 };
+    [TestMethod]
+    public void PermutationsWithRepetitionWork()
+    {
+        var set = new[] { 1, 2, 3, 3 };
 
-            var perm1 = new Permutations<int>(set, GenerateOption.WithoutRepetition).ToList();
-            var perm2 = new Permutations<int>(set, GenerateOption.WithRepetition).ToList();
+        var perm1 = new Permutations<int>(set).ToList();
+        var perm2 = new Permutations<int>(set, GenerateOption.WithRepetition).ToList();
 
-            Assert.AreEqual(12, perm1.Count);
-            Assert.AreEqual(24, perm2.Count);
-        }
+        Assert.AreEqual(12, perm1.Count);
+        Assert.AreEqual(24, perm2.Count);
     }
 }

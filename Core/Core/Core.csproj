@@ -10,7 +10,6 @@
 
   <ItemGroup>
     <PackageReference Include="C5" />
-    <PackageReference Include="JetBrains.Annotations" />
     <PackageReference Include="morelinq" />
   </ItemGroup>
 

@@ -20,7 +20,7 @@ public readonly record struct LongInterval : IEnumerable<long>
     public static LongInterval FromStartAndLength(long start, long length) => new(start, start + length);
     public static LongInterval FromInclusiveEnd(long start, long end) => new(start, end + 1);
     public static LongInterval? Create(long start, long end) => start < end ? new LongInterval(start, end) : null;
-    
+
     public static LongInterval ParseInclusive(ReadOnlySpan<char> str)
     {
         var indexOfDash = str.IndexOf('-');
@@ -48,7 +48,6 @@ public readonly record struct LongInterval : IEnumerable<long>
     /// By definition, return false if one interval is empty.
     /// </summary>
     /// <param name="other">Other interval</param>
-    /// <returns></returns>
     public bool OverlapsWith(LongInterval other) => Start < other.End && other.Start < End;
 
     public (LongInterval? prefix, LongInterval? intersection, LongInterval? suffix) Intersect(LongInterval other)
@@ -79,7 +78,7 @@ public readonly record struct LongInterval : IEnumerable<long>
         Start <= other.End && other.Start <= End
             ? new LongInterval(Math.Min(Start, other.Start), Math.Max(End, other.End))
             : null;
-    
+
     public static explicit operator LongInterval(Interval it) => new(it.Start, it.End);
 
     public IEnumerator<long> GetEnumerator()
