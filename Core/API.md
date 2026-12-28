@@ -244,6 +244,7 @@ Intcode interpreters for 2019 (`int` / checked `long` memory). `Inputs` and `Out
 ### `Md5x8` & `Md5Digests` (`Md5x8.cs`)
 SIMD MD5 of eight messages at once, each up to 55 bytes. Much faster than `MD5.HashData` for brute-force puzzles.
 - `Md5x8.SetMessage(Span<Vector256<uint>> block, int lane, ReadOnlySpan<byte> message)` — writes one padded message into a block of `BlockWords` (16) vectors; `lane` is in `[0, LaneCount)`.
+- `Md5x8.SetHexMessages(Span<Vector256<uint>> block, Md5Digests digests)` — makes the lowercase hex string of each digest the next message of its lane, for repeated hashing without leaving SIMD.
 - `Md5Digests Md5x8.Hash(ReadOnlySpan<Vector256<uint>> block)` — hashes all `LaneCount` (8) lanes.
 - `Md5Digests`: `UInt128 this[int lane]` (first hex digit is the most significant one), raw little-endian state words `A`, `B`, `C`, `D`.
 

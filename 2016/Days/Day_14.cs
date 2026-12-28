@@ -24,11 +24,11 @@ public sealed class Day_14 : BaseDay
         ArgumentOutOfRangeException.ThrowIfGreaterThan(_salt.Length, Md5x8.MaxMessageLength - MaxIndexDigits);
     }
 
-    public override async ValueTask<string> Solve_1() => FindLastKey().ToString();
+    public override async ValueTask<string> Solve_1() => FindLastKey(extraHashings: 0).ToString();
 
-    public override async ValueTask<string> Solve_2() => "-";
+    public override async ValueTask<string> Solve_2() => FindLastKey(extraHashings: 2016).ToString();
 
-    private int FindLastKey()
+    private int FindLastKey(int extraHashings)
     {
         // Per index: the digit of the first triple, and one bit for every digit that occurs five times in a row
         var triples = Array.Empty<byte>();
@@ -45,7 +45,7 @@ public sealed class Day_14 : BaseDay
             Parallel.For(firstChunk, chunkCount, chunk =>
             {
                 var start = chunk * ChunkSize;
-                ScanHashes(start, triples.AsSpan(start, ChunkSize), quints.AsSpan(start, ChunkSize));
+                ScanHashes(start, extraHashings, triples.AsSpan(start, ChunkSize), quints.AsSpan(start, ChunkSize));
             });
 
             var keys = FindKeysDescending(triples, quints);
@@ -78,7 +78,7 @@ public sealed class Day_14 : BaseDay
         return keys;
     }
 
-    private void ScanHashes(int start, Span<byte> triples, Span<ushort> quints)
+    private void ScanHashes(int start, int extraHashings, Span<byte> triples, Span<ushort> quints)
     {
         triples.Fill(NoTriple);
 
@@ -95,6 +95,12 @@ public sealed class Day_14 : BaseDay
             }
 
             var digests = Md5x8.Hash(block);
+            for (var i = 0; i < extraHashings; i++)
+            {
+                Md5x8.SetHexMessages(block, digests);
+                digests = Md5x8.Hash(block);
+            }
+
             for (var lanes = FindLanesWithTriple(digests); lanes != 0; lanes &= lanes - 1)
             {
                 var lane = BitOperations.TrailingZeroCount(lanes);

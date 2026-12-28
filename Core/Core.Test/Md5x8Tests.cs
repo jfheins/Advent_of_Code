@@ -50,12 +50,41 @@ public class Md5x8Tests
     }
 
     [TestMethod]
+    public void RehashesHexDigests()
+    {
+        // Rounds of the key stretching example from 2016 day 14
+        var block = new Vector256<uint>[Md5x8.BlockWords];
+        var expected = new string[Md5x8.LaneCount];
+        for (var lane = 0; lane < Md5x8.LaneCount; lane++)
+        {
+            var message = Encoding.ASCII.GetBytes($"abc{lane}");
+            Md5x8.SetMessage(block, lane, message);
+            expected[lane] = Convert.ToHexStringLower(MD5.HashData(message));
+        }
+
+        var digests = Md5x8.Hash(block);
+        for (var round = 0; round < 2016; round++)
+        {
+            Md5x8.SetHexMessages(block, digests);
+            digests = Md5x8.Hash(block);
+            for (var lane = 0; lane < Md5x8.LaneCount; lane++)
+            {
+                expected[lane] = Convert.ToHexStringLower(MD5.HashData(Encoding.ASCII.GetBytes(expected[lane])));
+                Assert.AreEqual(expected[lane], digests[lane].ToString("x32"));
+            }
+        }
+
+        Assert.AreEqual("a107ff634856bb300138cac6568c0f24", digests[0].ToString("x32"));
+    }
+
+    [TestMethod]
     public void RejectsInvalidArguments()
     {
         var block = new Vector256<uint>[Md5x8.BlockWords];
 
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Md5x8.SetMessage(block, 0, new byte[Md5x8.MaxMessageLength + 1]));
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Md5x8.SetMessage(block, Md5x8.LaneCount, []));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Md5x8.SetHexMessages(new Vector256<uint>[Md5x8.BlockWords - 1], default));
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Md5x8.Hash(new Vector256<uint>[Md5x8.BlockWords - 1]));
     }
 }

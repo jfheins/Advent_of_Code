@@ -22,6 +22,7 @@ public static class Md5x8
     public const int MaxMessageLength = 55;
 
     private const int BlockBytes = 64;
+    private const int HexDigestLength = 32;
 
     private static ReadOnlySpan<uint> SineTable =>
     [
@@ -61,6 +62,24 @@ public static class Md5x8
         var target = MemoryMarshal.Cast<Vector256<uint>, uint>(block);
         for (var i = 0; i < BlockWords; i++)
             target[i * LaneCount + lane] = BinaryPrimitives.ReadUInt32LittleEndian(padded[(i * 4)..]);
+    }
+
+    /// <summary>
+    /// Overwrites the whole block: the lowercase hex string of every digest becomes the message of its lane,
+    /// so that it can be hashed again.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static void SetHexMessages(Span<Vector256<uint>> block, Md5Digests digests)
+    {
+        ArgumentOutOfRangeException.ThrowIfNotEqual(block.Length, BlockWords);
+
+        block.Clear();
+        (block[0], block[1]) = (ToHex(digests.A), ToHex(digests.A >>> 16));
+        (block[2], block[3]) = (ToHex(digests.B), ToHex(digests.B >>> 16));
+        (block[4], block[5]) = (ToHex(digests.C), ToHex(digests.C >>> 16));
+        (block[6], block[7]) = (ToHex(digests.D), ToHex(digests.D >>> 16));
+        block[8] = Vector256.Create(0x80u);
+        block[14] = Vector256.Create(HexDigestLength * 8u);
     }
 
     /// <summary>Hashes the eight messages of the block, see <see cref="SetMessage"/>.</summary>
@@ -117,6 +136,19 @@ public static class Md5x8
     {
         var sum = a + mix + (word + Vector256.Create(constant));
         return b + ((sum << shift) | (sum >>> (32 - shift)));
+    }
+
+    /// <summary>Turns the lower two bytes of every lane into four hex characters.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector256<uint> ToHex(Vector256<uint> x)
+    {
+        // One hex digit per byte. The high one comes first, in the lower byte
+        x = (x & Vector256.Create(0xffu)) | ((x & Vector256.Create(0xff00u)) << 8);
+        var digits = ((x >>> 4) | (x << 8)) & Vector256.Create(0x0f0f0f0fu);
+
+        // Adding 6 carries into bit 4 for a to f only, and those are 39 characters further than '9' + 1
+        var isLetter = ((digits + Vector256.Create(0x06060606u)) >>> 4) & Vector256.Create(0x01010101u);
+        return digits + Vector256.Create(0x30303030u) + isLetter * ('a' - '9' - 1);
     }
 }
 
