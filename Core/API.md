@@ -241,6 +241,12 @@ Intcode interpreters for 2019 (`int` / checked `long` memory). `Inputs` and `Out
 - Both: `Run(int maxSteps = int.MaxValue)`, `RunWith(input)` — runs until the next output, `null` when halted. The constructor takes an optional first input or memory overrides.
 - `LongCodeComputer` only: `FromFile(path)`, `Load`/`Store(address)`, `RunForOutputs(count)`, `RunUntilInputRequired()`, `QueueInput(string)` (ASCII plus newline), `DefaultInput` (used when the queue is empty).
 
+### `Md5x8` & `Md5Digests` (`Md5x8.cs`)
+SIMD MD5 of eight messages at once, each up to 55 bytes. Much faster than `MD5.HashData` for brute-force puzzles.
+- `Md5x8.SetMessage(Span<Vector256<uint>> block, int lane, ReadOnlySpan<byte> message)` — writes one padded message into a block of `BlockWords` (16) vectors; `lane` is in `[0, LaneCount)`.
+- `Md5Digests Md5x8.Hash(ReadOnlySpan<Vector256<uint>> block)` — hashes all `LaneCount` (8) lanes.
+- `Md5Digests`: `UInt128 this[int lane]` (first hex digit is the most significant one), raw little-endian state words `A`, `B`, `C`, `D`.
+
 ### Number & Arithmetic Helpers (`LinqHelpers.cs`, `Combinatorics/SmallPrimeUtility.cs`)
 - `Modulo(this int x, int ringSize)` / `Modulo(this long x, long ringSize)` — always returns non-negative result in `[0, ringSize)`.
 - `OneBasedModulo(this int x, int ringSize)` / `OneBasedModulo(this long x, int ringSize)` — returns result in `[1, ringSize]`.
