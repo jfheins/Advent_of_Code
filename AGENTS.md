@@ -50,5 +50,6 @@ Debug builds enable `<CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
 - Each day lives in `<Year>/Days/Day_XX.cs` and inherits from `BaseDay` (which derives from `AoCHelper.BaseProblem`).
 - Input files live at `<Year>/Inputs/Day_XX.txt` and are accessed via `InputFilePath`.
 - Implement `Solve_1()` and `Solve_2()` returning `ValueTask<string>`.
+- `Solve_2()` may build on the result or state of `Solve_1()` (e.g. via a field): `AoCHelper` always runs part 1 first.
 - Never commit `cookie.secret` or personal session cookies.
 - Follow `.editorconfig` formatting/style rules (expression bodies where concise, etc.).
