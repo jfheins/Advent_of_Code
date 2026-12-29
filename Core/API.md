@@ -336,4 +336,10 @@ All types in namespace `Core.Combinatorics`:
 - **`NonEmptyList<T>` (`NonEmptyList.cs`):** `IList<T>` guaranteed to hold ≥ 1 element (`Head`, `ReadOnlySpan<T> Tail`; `Clear()` and removing the last item throw `NotSupportedException`). Factory: `NonEmptyList.Create(items)`.
 - **`TinyList<T>` (`TinyList.cs`):** stack-only `ref struct` list over a caller-provided `Span<T>` (`where T : struct`): `Add`, `Get`, `this[i]`, `AsSpan()`, `Count`, `Clear()`.
 - **`StridedSpan<T>` (`StridedSpan.cs`):** zero-allocation `ref struct` for every `stride`-th element of a `Span<T>`/`ReadOnlySpan<T>`. Extension: `span.Strided(start, stride)`.
+- **`[ColumnList]` (source generator, `AoC_Generators/ColumnListGenerator.cs`):** on a struct `Product`, generates a `ProductColumnList` (`IList<Product>`) that stores every property in its own contiguous list.
+  - `[ColumnList("Inventory")]` names the generated class `Inventory` instead.
+  - Columns are named in plural: `list.Prices` (`IReadOnlyList<int>`, LINQ like `Sum()`/`Max()` is vectorized) and `list.PriceSpan` (`Span<int>`, writable, invalid after adding/removing).
+  - `list[i]` and `foreach` rebuild the struct from its columns. This is slower than with a `List<Product>`, so it pays off when scanning single columns.
+  - Nested (also private) structs work if the containing types are `partial`. Unsupported structs report error `COL001`.
+  - The project needs `<ProjectReference Include="..\AoC_Generators\AoC_Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />`.
 - **`Constants` (`Constants.cs`):** `LowerCaseAbc`, `UpperCaseAbc`.

@@ -12,7 +12,7 @@ Before writing any search, grid, geometry, interval, linear-algebra, combinatori
 - **Intervals:** `Interval`, `LongInterval` (half-open `[Start, End)`)
 - **Math & cycles:** `ChineseRemainderTheorem`, `LinearSystem.Solve` (exact integer Bareiss), `LinearSystem.SolveSparse` (sparse RREF, single or multi-RHS), `LoopDetector`, `Modulo`, `GreatestCommonDivisor`, `LowestCommonMulti`
 - **Combinatorics:** `FastCombinations<T>` (zero-alloc `foreach`), `TupleCombinations2/3<T>`, `Permutations<T>`, `Variations<T>`
-- **Parsing & LINQ:** `ParseHelpers` (`ParseInts`, `ParseLongs`, `MatchRegexGroups2/3/4`), `TupleHelpers`, `LinqHelpers`, `PriorityDictionary<TKey, TValue>`, `NonEmptyList<T>`, `TinyList<T>`, `StridedSpan<T>`
+- **Parsing & LINQ:** `ParseHelpers` (`ParseInts`, `ParseLongs`, `MatchRegexGroups2/3/4`), `TupleHelpers`, `LinqHelpers`, `PriorityDictionary<TKey, TValue>`, `NonEmptyList<T>`, `TinyList<T>`, `StridedSpan<T>`, `[ColumnList]` (generated column-wise lists)
 
 If a puzzle needs a genuinely reusable algorithm or data structure that is not in `Core`, consider adding it to `Core/Core/` with MSTest unit tests in `Core/Core.Test/` and updating [Core/API.md](./Core/API.md).
 
@@ -24,7 +24,7 @@ If a puzzle needs a genuinely reusable algorithm or data structure that is not i
 - `global.json` — pins SDK (`11.0.100`).
 - `Core/Core/` — shared library; `Core/Core.Test/` — MSTest unit tests.
 - `2015/` – `2026/` (2017 and 2018 do not exist) — per-year executable projects using `AoCHelper`.
-- `AoC_Generators/` — Roslyn source generator project.
+- `AoC_Generators/` — Roslyn source generators (`[ColumnList]`, 2022 day 11); tested in `Core/Core.Test/`.
 - `backlog/` — planned improvements and refactoring notes for `Core`.
 
 ## 3. Build, Run & Test Commands

@@ -26,7 +26,13 @@ namespace SourceGenerator
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
             var monkeyFiles = context.AdditionalTextsProvider.Where(at => at.Path.EndsWith("Day_11.txt")).Collect();
-            context.RegisterSourceOutput(monkeyFiles, (spc, files) => Execute(spc, files.FirstOrDefault()));
+            // Other projects reference this assembly for its other generators and have no monkeys to offer
+            var isMonkeyProject = context.CompilationProvider.Select((c, _) => c.AssemblyName == "AoC_2022");
+            context.RegisterSourceOutput(monkeyFiles.Combine(isMonkeyProject), (spc, x) =>
+            {
+                if (x.Right)
+                    Execute(spc, x.Left.FirstOrDefault());
+            });
         }
 
         private void Execute(SourceProductionContext context, AdditionalText? monkeyTextFile)
